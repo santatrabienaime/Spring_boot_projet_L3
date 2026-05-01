@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e0e3e5","surface-container-low": "#f2f4f6",
+              "on-primary": "#ffffff","on-surface-variant": "#45464d","surface-bright": "#f7f9fb",
+              "on-surface": "#191c1e","primary": "#000000","surface-tint": "#4059aa",
+              "background": "#f0f2f8","error": "#ba1a1a","surface-container-high": "#e6e8ea",
+              "on-primary-container": "#6780d3","surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6","outline": "#76777d","outline-variant": "#c6c6cd",
+              "primary-container": "#00164e","surface": "#f7f9fb","surface-container": "#eceef0",
+              "inverse-surface": "#2d3133","secondary": "#246a51","on-error-container": "#93000a",
+            },
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00164e 0%, #4059aa 100%);
+            border-radius: 1.25rem; padding: 1.5rem 2rem; color: white;
+            position: relative; overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; top: -50%; right: -5%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .notification-item {
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+            border-bottom: 1px solid #f0f2f8;
+        }
+        .notification-item:last-child { border-bottom: none; }
+        .notification-item.unread {
+            background: #f0f7ff;
+            border-left-color: #4059aa;
+        }
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+        .btn-mark-read {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .notification-item:hover .btn-mark-read {
+            opacity: 1;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate { animation: fadeInUp 0.4s ease both; }
+        
+        .page-btn {
+            width: 2rem; height: 2rem; border-radius: 0.5rem;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 600; color: #45464d;
+            transition: all 0.15s ease; background: #f0f2f8;
+        }
+        .page-btn:hover { background: #eceef0; color: #00164e; }
+        .page-btn.active { background: #00164e; color: white; }
+        .page-btn.disabled { opacity: 0.3; pointer-events: none; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative active">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center" style="display:none">0</span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="page-header animate">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
+            <div>
+                <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Notifications</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white" style="font-family:'DM Serif Display',serif;">Centre de notifications</h1>
+                <p class="text-white/70 text-sm mt-1">Historique et gestion de vos alertes</p>
+            </div>
+            <button id="markAllReadBtn" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-full text-sm font-medium transition-all">
+                <i class="fas fa-check-double"></i> Tout marquer comme lu
+            </button>
+        </div>
+    </div>
+
+    <div class="card animate">
+        <div th:if="${notifications.empty}" class="text-center py-12">
+            <i class="fas fa-bell-slash text-5xl text-gray-300 mb-3"></i>
+            <p class="text-gray-500">Aucune notification</p>
+        </div>
+        <div th:each="n : ${notifications.content}" class="notification-item p-4" th:classappend="${!n.read} ? 'unread' : ''">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0">
+                    <div th:class="${n.type == 'SUCCESS'} ? 'bg-green-100 text-green-600' : 
+                                   (n.type == 'WARNING' ? 'bg-yellow-100 text-yellow-600' :
+                                   (n.type == 'ERROR' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600'))"
+                         class="w-10 h-10 rounded-full flex items-center justify-center">
+                        <i th:if="${n.type == 'SUCCESS'}" class="fas fa-check-circle"></i>
+                        <i th:if="${n.type == 'WARNING'}" class="fas fa-exclamation-triangle"></i>
+                        <i th:if="${n.type == 'ERROR'}" class="fas fa-times-circle"></i>
+                        <i th:if="${n.type == 'INFO'}" class="fas fa-info-circle"></i>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <div class="flex justify-between items-start flex-wrap gap-2">
+                        <div>
+                            <h4 class="font-semibold text-on-surface" th:text="${n.title}">Titre</h4>
+                            <p class="text-sm text-on-surface-variant mt-1" th:text="${n.message}">Message</p>
+                            <p class="text-xs text-gray-400 mt-2">
+                                <i class="far fa-clock"></i> 
+                                <span th:text="${#temporals.format(n.createdAt, 'dd/MM/yyyy HH:mm')}"></span>
+                            </p>
+                        </div>
+                        <div class="flex gap-2">
+                            <a th:if="${n.actionUrl}" th:href="${n.actionUrl}" class="text-primary hover:text-primary/80 text-sm font-medium">
+                                <span th:text="${n.actionText ?: 'Voir'}"></span> <i class="fas fa-arrow-right"></i>
+                            </a>
+                            <button th:if="${!n.read}" class="btn-mark-read text-gray-400 hover:text-primary text-sm" onclick="markAsRead(this, ${n.id})">
+                                <i class="fas fa-check-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${totalPages > 0}" class="px-5 py-4 border-t border-[#f0f2f8]">
+            <div class="flex justify-center gap-1">
+                <a th:href="@{/notifications(page=${currentPage-1})}" th:class="${currentPage == 0} ? 'page-btn disabled' : 'page-btn'">
+                    <i class="fas fa-chevron-left text-xs"></i>
+                </a>
+                <a th:each="i : ${#numbers.sequence(0, totalPages-1)}"
+                   th:href="@{/notifications(page=${i})}"
+                   th:class="${i == currentPage} ? 'page-btn active' : 'page-btn'"
+                   th:text="${i+1}"></a>
+                <a th:href="@{/notifications(page=${currentPage+1})}" th:class="${currentPage == totalPages-1} ? 'page-btn disabled' : 'page-btn'">
+                    <i class="fas fa-chevron-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const menuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+    
+    if (menuButton && mobileMenu && menuIcon) {
+        menuButton.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+            menuIcon.textContent = mobileMenu.classList.contains('hidden') ? 'menu' : 'close';
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenu.classList.add('hidden');
+                menuIcon.textContent = 'menu';
+            });
+        });
+    }
+    
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 1024 && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            if (menuIcon) menuIcon.textContent = 'menu';
+        }
+    });
+    
+    loadUnreadCount();
+    
+    document.getElementById('markAllReadBtn')?.addEventListener('click', function() {
+        fetch('/notifications/read-all', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) location.reload();
+            });
+    });
+});
+
+function loadUnreadCount() {
+    fetch('/notifications/unread/count')
+        .then(res => res.json())
+        .then(data => {
+            const badge = document.getElementById('unreadBadge');
+            if (data.unreadCount > 0) {
+                badge.textContent = data.unreadCount > 9 ? '9+' : data.unreadCount;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        });
+}
+
+function markAsRead(btn, id) {
+    fetch('/notifications/' + id + '/read', { method: 'POST' })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const item = btn.closest('.notification-item');
+                item.classList.remove('unread');
+                btn.remove();
+                loadUnreadCount();
+            }
+        });
+}
+</script>
+</body>
+</html>

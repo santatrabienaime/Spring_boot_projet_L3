@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Dashboard Admin - Catéchèse</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- Google Fonts: DM Serif Display + DM Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e0e3e5",
+              "surface-container-low": "#f2f4f6",
+              "inverse-on-surface": "#eff1f3",
+              "on-primary": "#ffffff",
+              "on-secondary-fixed": "#002115",
+              "on-surface-variant": "#45464d",
+              "surface-bright": "#f7f9fb",
+              "on-surface": "#191c1e",
+              "on-tertiary-container": "#5f8a9e",
+              "primary": "#000000",
+              "surface-tint": "#4059aa",
+              "secondary-fixed-dim": "#8fd5b6",
+              "tertiary-container": "#001f2a",
+              "surface-dim": "#d8dadc",
+              "on-secondary": "#ffffff",
+              "on-tertiary-fixed": "#001f2a",
+              "primary-fixed": "#dce1ff",
+              "background": "#f0f2f8",
+              "error": "#ba1a1a",
+              "surface-container-high": "#e6e8ea",
+              "on-primary-container": "#6780d3",
+              "surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6",
+              "secondary-container": "#a8eece",
+              "outline": "#76777d",
+              "on-tertiary-fixed-variant": "#1e4c5f",
+              "on-primary-fixed-variant": "#264191",
+              "on-tertiary": "#ffffff",
+              "on-error": "#ffffff",
+              "on-background": "#191c1e",
+              "outline-variant": "#c6c6cd",
+              "on-secondary-container": "#296e55",
+              "primary-container": "#00164e",
+              "surface": "#f7f9fb",
+              "surface-container-lowest": "#ffffff",
+              "tertiary-fixed-dim": "#a1cde3",
+              "secondary-fixed": "#abf1d1",
+              "on-secondary-fixed-variant": "#00513a",
+              "on-error-container": "#93000a",
+              "on-primary-fixed": "#00164e",
+              "tertiary-fixed": "#bee9ff",
+              "tertiary": "#000000",
+              "secondary": "#246a51",
+              "surface-container": "#eceef0",
+              "primary-fixed-dim": "#b6c4ff",
+              "inverse-primary": "#b6c4ff",
+              "inverse-surface": "#2d3133"
+            },
+            fontFamily: {
+              headline: ["DM Serif Display", "serif"],
+              body: ["DM Sans", "sans-serif"],
+              label: ["DM Sans", "sans-serif"]
+            }
+          }
+        }
+      }
+    </script>
+    
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, h2, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 100%, rgba(36,106,81,0.05) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        /* ── NAVBAR ── */
+        .navbar {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #45464d;
+            font-size: 0.8rem;
+            font-weight: 500;
+            padding: 0.4rem 0.75rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            letter-spacing: 0.01em;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px; left: 50%;
+            width: 0; height: 2px;
+            background: #4059aa;
+            border-radius: 2px;
+            transform: translateX(-50%);
+            transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            color: #45464d;
+            transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── WELCOME BANNER ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, #00164e 0%, #1a2e6e 40%, #4059aa 80%, #3a7bd5 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-banner::before {
+            content: '';
+            position: absolute;
+            top: -40%; right: -10%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .welcome-banner::after {
+            content: '';
+            position: absolute;
+            bottom: -60%; left: -5%;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(64,89,170,0.3) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .banner-deco {
+            position: absolute;
+            top: 1.5rem; right: 1.5rem;
+            font-size: 7rem;
+            opacity: 0.04;
+            font-family: 'DM Serif Display', serif;
+            color: white;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+        .banner-cross {
+            position: absolute;
+            right: 3rem; top: 50%;
+            transform: translateY(-50%);
+            width: 80px; height: 80px;
+            opacity: 0.06;
+        }
+        @media (min-width: 768px) {
+            .banner-cross { opacity: 0.08; }
+        }
+
+        /* ── STAT CARDS ── */
+        .stat-card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(198,198,205,0.4);
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            border-radius: 1.25rem 1.25rem 0 0;
+        }
+        .stat-card.card-blue::before   { background: linear-gradient(90deg, #00164e, #4059aa); }
+        .stat-card.card-green::before  { background: linear-gradient(90deg, #246a51, #2dd4a4); }
+        .stat-card.card-teal::before   { background: linear-gradient(90deg, #1e4c5f, #5f8a9e); }
+        .stat-card.card-orange::before { background: linear-gradient(90deg, #c2410c, #fb923c); }
+        .stat-card.card-purple::before { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+        .stat-card.card-emerald::before{ background: linear-gradient(90deg, #065f46, #34d399); }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -12px rgba(0,22,78,0.15);
+        }
+        .stat-icon {
+            width: 2.75rem; height: 2.75rem;
+            border-radius: 0.75rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+        }
+        .stat-number {
+            font-family: 'DM Serif Display', serif;
+            font-size: 2rem;
+            line-height: 1;
+            margin-top: 0.75rem;
+        }
+
+        /* ── SECTION CARDS ── */
+        .section-card {
+            background: white;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(198,198,205,0.4);
+            overflow: hidden;
+        }
+        .section-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #f0f2f8;
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+        .section-icon {
+            width: 2rem; height: 2rem;
+            border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.85rem;
+        }
+        .data-row {
+            padding: 0.6rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.15s;
+            border-bottom: 1px solid rgba(240,242,248,0.8);
+        }
+        .data-row:last-child { border-bottom: none; }
+        .data-row:hover { background: #f7f9fb; }
+        .data-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            letter-spacing: 0.02em;
+        }
+
+        /* ── QUICK ACTIONS ── */
+        .action-card {
+            position: relative;
+            border-radius: 1.25rem;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1.5px solid transparent;
+            background: white;
+            overflow: hidden;
+        }
+        .action-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .action-card:hover { transform: translateY(-4px); }
+        .action-card:hover::before { opacity: 1; }
+        .action-card:hover .action-icon { transform: scale(1.15) rotate(-5deg); }
+
+        .action-card.ac-blue { border-color: rgba(64,89,170,0.15); }
+        .action-card.ac-blue::before { background: linear-gradient(135deg, rgba(64,89,170,0.04), rgba(0,22,78,0.08)); }
+        .action-card.ac-blue:hover { border-color: rgba(64,89,170,0.3); box-shadow: 0 12px 30px -8px rgba(64,89,170,0.2); }
+
+        .action-card.ac-green { border-color: rgba(36,106,81,0.15); }
+        .action-card.ac-green::before { background: linear-gradient(135deg, rgba(36,106,81,0.04), rgba(36,106,81,0.1)); }
+        .action-card.ac-green:hover { border-color: rgba(36,106,81,0.3); box-shadow: 0 12px 30px -8px rgba(36,106,81,0.2); }
+
+        .action-card.ac-teal { border-color: rgba(30,76,95,0.15); }
+        .action-card.ac-teal::before { background: linear-gradient(135deg, rgba(30,76,95,0.04), rgba(30,76,95,0.1)); }
+        .action-card.ac-teal:hover { border-color: rgba(30,76,95,0.3); box-shadow: 0 12px 30px -8px rgba(30,76,95,0.2); }
+
+        .action-card.ac-purple { border-color: rgba(124,58,237,0.15); }
+        .action-card.ac-purple::before { background: linear-gradient(135deg, rgba(124,58,237,0.04), rgba(124,58,237,0.1)); }
+        .action-card.ac-purple:hover { border-color: rgba(124,58,237,0.3); box-shadow: 0 12px 30px -8px rgba(124,58,237,0.2); }
+
+        .action-icon {
+            width: 3.25rem; height: 3.25rem;
+            border-radius: 1rem;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 0.85rem;
+            transition: transform 0.3s ease;
+            font-size: 1.25rem;
+        }
+
+        /* ── MOBILE MENU ── */
+        #mobile-menu { border-top: 1px solid rgba(198,198,205,0.4); }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── ANIMATIONS ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .anim { animation: fadeUp 0.5s ease both; }
+        .anim-d1 { animation-delay: 0.05s; }
+        .anim-d2 { animation-delay: 0.1s; }
+        .anim-d3 { animation-delay: 0.15s; }
+        .anim-d4 { animation-delay: 0.2s; }
+        .anim-d5 { animation-delay: 0.25s; }
+        .anim-d6 { animation-delay: 0.3s; }
+        .anim-d7 { animation-delay: 0.35s; }
+    </style>
+</head>
+
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     NAVBAR
+═══════════════════════════════════════════════════ -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link active">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+
+<!-- ═══════════════════════════════════════════════════
+     MAIN
+═══════════════════════════════════════════════════ -->
+<main class="pt-20 sm:pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-5 sm:space-y-7 pb-14">
+
+    <!-- ── WELCOME BANNER ── -->
+    <div class="welcome-banner rounded-2xl p-6 sm:p-8 text-white anim shadow-xl shadow-[#00164e]/20 relative">
+        <!-- Decorative cross watermark -->
+        <svg class="banner-cross hidden md:block" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="32" y="0" width="16" height="80" rx="4" fill="white"/>
+            <rect x="0" y="28" width="80" height="16" rx="4" fill="white"/>
+        </svg>
+
+        <div class="banner-deco select-none">✝</div>
+
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-5 relative z-10">
+            <div>
+                <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Tableau de bord</p>
+                <h1 class="text-2xl sm:text-3xl font-bold mb-1" style="font-family:'DM Serif Display',serif;">
+                    Bonjour, <span sec:authentication="principal.username">Admin</span> !
+                </h1>
+                <p class="text-white/70 text-sm mt-1">Voici un aperçu de votre activité catéchétique</p>
+            </div>
+
+            <div class="flex flex-col items-start md:items-end gap-2">
+                <div class="flex items-center gap-2 text-white/90 text-sm bg-white/15 backdrop-blur px-4 py-2 rounded-full border border-white/20">
+                    <i class="fas fa-calendar-alt opacity-80"></i>
+                    <span th:text="${#dates.format(new java.util.Date(), 'EEEE dd MMMM yyyy')}">Lundi 20 Avril 2026</span>
+                </div>
+                <div class="flex items-center gap-2 text-white/60 text-xs">
+                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                    Système opérationnel
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ── STATS GRID ── -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+
+        <div class="stat-card card-blue anim anim-d1">
+            <div class="stat-icon bg-[#00164e]/8">
+                <i class="fas fa-users text-[#4059aa]"></i>
+            </div>
+            <div class="stat-number text-[#191c1e]" th:text="${totalEtudiants}">0</div>
+            <p class="text-xs text-[#45464d]/60 mt-1 font-medium">Étudiants inscrits</p>
+        </div>
+
+        <div class="stat-card card-green anim anim-d2">
+            <div class="stat-icon bg-[#246a51]/8">
+                <i class="fas fa-water text-[#246a51]"></i>
+            </div>
+            <div class="stat-number text-[#191c1e]" th:text="${nonBaptisesCount}">0</div>
+            <p class="text-xs text-[#45464d]/60 mt-1 font-medium">Non baptisés</p>
+        </div>
+
+        <div class="stat-card card-teal anim anim-d3">
+            <div class="stat-icon bg-[#1e4c5f]/8">
+                <i class="fas fa-chalkboard text-[#1e4c5f]"></i>
+            </div>
+            <div class="stat-number text-[#191c1e]" th:text="${totalClasses}">0</div>
+            <p class="text-xs text-[#45464d]/60 mt-1 font-medium">Classes actives</p>
+        </div>
+
+        <div class="stat-card card-orange anim anim-d4">
+            <div class="stat-icon bg-orange-500/8">
+                <i class="fas fa-city text-orange-500"></i>
+            </div>
+            <div class="stat-number text-[#191c1e]" th:text="${totalQuartiers}">0</div>
+            <p class="text-xs text-[#45464d]/60 mt-1 font-medium">Quartiers</p>
+        </div>
+
+        <div class="stat-card card-purple anim anim-d5">
+            <div class="stat-icon bg-purple-500/8">
+                <i class="fas fa-handshake text-purple-600"></i>
+            </div>
+            <div class="stat-number text-[#191c1e]" th:text="${totalFikambananas}">0</div>
+            <p class="text-xs text-[#45464d]/60 mt-1 font-medium">Fikambanana</p>
+        </div>
+
+        <div class="stat-card card-emerald anim anim-d6">
+            <div class="stat-icon bg-emerald-500/8">
+                <i class="fas fa-user-tie text-emerald-600"></i>
+            </div>
+            <div class="stat-number text-[#191c1e]" th:text="${totalCatechistes}">0</div>
+            <p class="text-xs text-[#45464d]/60 mt-1 font-medium">Catéchistes</p>
+        </div>
+
+    </div>
+
+
+    <!-- ── DATA GRID ── -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 anim anim-d7">
+
+        <!-- Classes -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon bg-[#00164e]/8">
+                    <i class="fas fa-chalkboard text-[#4059aa] text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-[#191c1e] text-sm">Effectif par classe</h3>
+                    <p class="text-[10px] text-[#45464d]/50 uppercase tracking-wider font-medium">Répartition</p>
+                </div>
+            </div>
+            <div>
+                <div th:each="stat : ${statsClasses}" class="data-row">
+                    <span class="text-[#45464d] text-sm" th:text="${stat[1]}">Classe A</span>
+                    <span class="data-badge bg-[#00164e]/8 text-[#4059aa]" th:text="${stat[2]}">0</span>
+                </div>
+                <div th:if="${statsClasses == null || statsClasses.isEmpty()}" class="py-10 text-center text-[#45464d]/40 text-sm">
+                    <i class="fas fa-chalkboard text-2xl mb-2 block opacity-30"></i>
+                    Aucune donnée
+                </div>
+            </div>
+        </div>
+
+        <!-- Quartiers -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon bg-orange-500/8">
+                    <i class="fas fa-city text-orange-500 text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-[#191c1e] text-sm">Répartition par quartier</h3>
+                    <p class="text-[10px] text-[#45464d]/50 uppercase tracking-wider font-medium">Localisation</p>
+                </div>
+            </div>
+            <div>
+                <div th:each="stat : ${statsQuartiers}" class="data-row">
+                    <span class="text-[#45464d] text-sm" th:text="${stat[1]}">Quartier A</span>
+                    <span class="data-badge bg-orange-500/8 text-orange-600" th:text="${stat[2]}">0</span>
+                </div>
+                <div th:if="${statsQuartiers == null || statsQuartiers.isEmpty()}" class="py-10 text-center text-[#45464d]/40 text-sm">
+                    <i class="fas fa-city text-2xl mb-2 block opacity-30"></i>
+                    Aucune donnée
+                </div>
+            </div>
+        </div>
+
+        <!-- Âge -->
+        <div class="section-card">
+            <div class="section-header">
+                <div class="section-icon bg-emerald-500/8">
+                    <i class="fas fa-calendar-alt text-emerald-600 text-sm"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-[#191c1e] text-sm">Tranches d'âge</h3>
+                    <p class="text-[10px] text-[#45464d]/50 uppercase tracking-wider font-medium">Distribution</p>
+                </div>
+            </div>
+            <div>
+                <div th:each="stat : ${statsAge}" class="data-row">
+                    <span class="text-[#45464d] text-sm" th:text="${stat[0]}">0–5 ans</span>
+                    <span class="data-badge bg-emerald-500/8 text-emerald-700" th:text="${stat[1]}">0</span>
+                </div>
+                <div th:if="${statsAge == null || statsAge.isEmpty()}" class="py-10 text-center text-[#45464d]/40 text-sm">
+                    <i class="fas fa-calendar-alt text-2xl mb-2 block opacity-30"></i>
+                    Aucune donnée
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ── QUICK ACTIONS ── -->
+    <div class="bg-white rounded-2xl border border-[#c6c6cd]/40 p-5 sm:p-6 anim">
+        <div class="flex items-center gap-2.5 mb-5">
+            <div class="section-icon bg-yellow-400/15">
+                <i class="fas fa-bolt text-yellow-500 text-sm"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-[#191c1e] text-sm">Actions rapides</h3>
+                <p class="text-[10px] text-[#45464d]/50 uppercase tracking-wider font-medium">Raccourcis</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+
+            <a th:href="@{/admin/etudiants/add}" class="action-card ac-blue group">
+                <div class="action-icon bg-gradient-to-br from-[#4059aa]/15 to-[#00164e]/20">
+                    <i class="fas fa-user-plus text-[#4059aa]"></i>
+                </div>
+                <p class="text-sm font-semibold text-[#191c1e] mb-0.5">Nouvel étudiant</p>
+                <p class="text-[11px] text-[#45464d]/50">Ajouter un catéchumène</p>
+            </a>
+
+            <a th:href="@{/admin/classes/add}" class="action-card ac-green group">
+                <div class="action-icon bg-gradient-to-br from-[#246a51]/15 to-[#246a51]/25">
+                    <i class="fas fa-plus-circle text-[#246a51]"></i>
+                </div>
+                <p class="text-sm font-semibold text-[#191c1e] mb-0.5">Nouvelle classe</p>
+                <p class="text-[11px] text-[#45464d]/50">Créer un groupe</p>
+            </a>
+
+            <a th:href="@{/admin/presence}" class="action-card ac-teal group">
+                <div class="action-icon bg-gradient-to-br from-[#1e4c5f]/15 to-[#1e4c5f]/25">
+                    <i class="fas fa-calendar-check text-[#1e4c5f]"></i>
+                </div>
+                <p class="text-sm font-semibold text-[#191c1e] mb-0.5">Fiche présence</p>
+                <p class="text-[11px] text-[#45464d]/50">Marquer les présents</p>
+            </a>
+
+            <a th:href="@{/admin/notes/classe/selection}" class="action-card ac-purple group">
+                <div class="action-icon bg-gradient-to-br from-purple-500/15 to-purple-600/25">
+                    <i class="fas fa-star text-purple-600"></i>
+                </div>
+                <p class="text-sm font-semibold text-[#191c1e] mb-0.5">Saisir notes</p>
+                <p class="text-[11px] text-[#45464d]/50">Évaluation des élèves</p>
+            </a>
+
+        </div>
+    </div>
+
+</main>
+
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ -->
+<footer class="border-t border-[#c6c6cd]/30 mt-6 bg-white/60 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-[#45464d]/50">
+            <div class="flex items-center gap-2">
+                <div class="w-5 h-5 rounded bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center">
+                    <i class="fas fa-cross text-white" style="font-size:0.45rem;"></i>
+                </div>
+                <p>© 2026 Gestion Catéchèse · Tous droits réservés</p>
+            </div>
+            <div class="flex gap-5">
+                <a th:href="@{/admin/aide}" class="hover:text-[#4059aa] transition-colors flex items-center gap-1">
+                    <i class="fas fa-question-circle"></i> Aide
+                </a>
+                <a href="#" class="hover:text-[#4059aa] transition-colors flex items-center gap-1">
+                    <i class="fas fa-headset"></i> Support
+                </a>
+                <a href="#" class="hover:text-[#4059aa] transition-colors flex items-center gap-1">
+                    <i class="fas fa-shield-alt"></i> Confidentialité
+                </a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Mobile menu toggle
+        const menuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon   = document.getElementById('menu-icon');
+
+        if (menuButton && mobileMenu && menuIcon) {
+            menuButton.addEventListener('click', function () {
+                mobileMenu.classList.toggle('hidden');
+                menuIcon.textContent = mobileMenu.classList.contains('hidden') ? 'menu' : 'close';
+            });
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', function () {
+                    mobileMenu.classList.add('hidden');
+                    menuIcon.textContent = 'menu';
+                });
+            });
+        }
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth >= 1024 && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+                if (menuIcon) menuIcon.textContent = 'menu';
+            }
+        });
+
+        // User avatar initial
+        const usernameEl = document.querySelector('[sec\\:authentication="principal.username"]#user-initial');
+        if (usernameEl && usernameEl.textContent) {
+            usernameEl.textContent = usernameEl.textContent.trim().charAt(0).toUpperCase();
+        }
+    });
+</script>
+
+</body>
+</html>

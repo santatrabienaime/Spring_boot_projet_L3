@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes - <span th:text="${classe.nomC}">Classe</span></title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .card:hover {
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .filter-bar {
+            background: #f8f9fa;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #2c3e50;
+            padding: 0.75rem;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+            padding: 0.6rem 0.5rem;
+            color: #495057;
+            font-size: 0.8rem;
+        }
+
+        .note-input {
+            width: 80px;
+            text-align: center;
+            border-radius: 0.5rem;
+            border: 2px solid #e9ecef;
+            padding: 0.3rem;
+            font-size: 0.8rem;
+            background: white;
+        }
+
+        .note-input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+
+        .total-cell {
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .total-low {
+            color: #dc3545;
+            background-color: #fee2e2;
+            border-radius: 0.5rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .total-high {
+            color: #28a745;
+            background-color: #d1fae5;
+            border-radius: 0.5rem;
+            padding: 0.2rem 0.5rem;
+        }
+
+        .btn {
+            border-radius: 2rem;
+            padding: 0.5rem 1.2rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .alert {
+            border-radius: 0.8rem;
+            border: none;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .alert-success {
+            background: #e6f7e6;
+            color: #2c7a4d;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-danger {
+            background: #fee;
+            color: #c53030;
+            border-left: 4px solid #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link active">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-graduation-cap text-primary me-2"></i>
+                Notes - <span th:text="${classe.nomC}">Classe</span>
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Saisie des notes du <span th:text="${trimestre == 1 ? '1er' : (trimestre == 2 ? '2ème' : '3ème')}"></span> trimestre <span th:text="${anneeScolaire}"></span></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            <a th:href="@{/admin/dashboard}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                <span class="material-symbols-outlined text-lg">dashboard</span>
+                Dashboard
+            </a>
+            <a th:href="@{/admin/notes/classe/selection}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                <i class="fas fa-arrow-left"></i>
+                Changer classe
+            </a>
+        </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="filter-bar">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+            <div>
+                <label class="text-xs font-semibold uppercase text-on-surface-variant"><i class="fas fa-calendar-alt"></i> Trimestre</label>
+                <select id="trimestreSelect" class="form-select text-sm" onchange="changeTrimestre()">
+                    <option value="1" th:selected="${trimestre == 1}">1er Trimestre</option>
+                    <option value="2" th:selected="${trimestre == 2}">2ème Trimestre</option>
+                    <option value="3" th:selected="${trimestre == 3}">3ème Trimestre</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs font-semibold uppercase text-on-surface-variant"><i class="fas fa-calendar-week"></i> Année scolaire</label>
+                <select id="anneeSelect" class="form-select text-sm" onchange="changeAnnee()">
+                    <option th:each="annee : ${anneesScolaires}" th:value="${annee}" th:text="${annee}" th:selected="${annee == anneeScolaire}"></option>
+                </select>
+            </div>
+            <div>
+                <button class="btn bg-primary hover:bg-primary/90 text-white w-full" onclick="applyFilters()">
+                    <i class="fas fa-sync-alt me-1"></i> Actualiser
+                </button>
+            </div>
+            <div class="flex gap-2">
+                <a th:href="@{/admin/notes/export/pdf/classe/{classeId}(classeId=${classe.idC}, trimestre=${trimestre}, anneeScolaire=${anneeScolaire})}" 
+                   class="btn bg-error hover:bg-error/80 text-white flex-1 flex items-center justify-center gap-1" target="_blank">
+                    <i class="fas fa-file-pdf"></i> PDF
+                </a>
+                <a th:href="@{/admin/notes/export/excel/classe/{classeId}(classeId=${classe.idC}, trimestre=${trimestre}, anneeScolaire=${anneeScolaire})}" 
+                   class="btn bg-green-600 hover:bg-green-700 text-white flex-1 flex items-center justify-center gap-1" target="_blank">
+                    <i class="fas fa-file-excel"></i> Excel
+                </a>
+                <a th:href="@{/admin/notes/export/word/classe/{classeId}(classeId=${classe.idC}, trimestre=${trimestre}, anneeScolaire=${anneeScolaire})}" 
+                   class="btn bg-blue-500 hover:bg-blue-600 text-white flex-1 flex items-center justify-center gap-1" target="_blank">
+                    <i class="fas fa-file-word"></i> Word
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="p-4 sm:p-6">
+            <form th:action="@{/admin/notes/save}" method="post" id="notesForm">
+                <input type="hidden" name="classeId" th:value="${classe.idC}">
+                <input type="hidden" name="trimestre" th:value="${trimestre}">
+                <input type="hidden" name="anneeScolaire" th:value="${anneeScolaire}">
+                
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Nom</th>
+                                <th>Prénom</th>
+                                <th class="text-center">Note Samedi <br><small class="text-on-surface-variant/50 font-normal">/20</small></th>
+                                <th class="text-center">Note Dimanche <br><small class="text-on-surface-variant/50 font-normal">/20</small></th>
+                                <th class="text-center">Total <br><small class="text-on-surface-variant/50 font-normal">/20</small></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="etudiant, iterStat : ${etudiants}">
+                                <td th:text="${iterStat.count}"></td>
+                                <td th:text="${etudiant.nom}"></td>
+                                <td th:text="${etudiant.prenom}"></td>
+                                <td class="text-center">
+                                    <input type="number" step="0.5" min="0" max="20" 
+                                           class="note-input" 
+                                           th:name="'noteSamedi_' + ${etudiant.id}"
+                                           th:value="${notesMap[etudiant.id]?.noteSamedi != null ? notesMap[etudiant.id].noteSamedi : ''}"
+                                           onchange="updateTotal(this, ${etudiant.id})"
+                                           onkeyup="validateNote(this)">
+                                </td>
+                                <td class="text-center">
+                                    <input type="number" step="0.5" min="0" max="20" 
+                                           class="note-input" 
+                                           th:name="'noteDimanche_' + ${etudiant.id}"
+                                           th:value="${notesMap[etudiant.id]?.noteDimanche != null ? notesMap[etudiant.id].noteDimanche : ''}"
+                                           onchange="updateTotal(this, ${etudiant.id})"
+                                           onkeyup="validateNote(this)">
+                                </td>
+                                <td class="text-center">
+                                    <span th:id="'total_' + ${etudiant.id}" 
+                                          th:text="${notesMap[etudiant.id] != null ? notesMap[etudiant.id].totalNote : '0.00'}"
+                                          class="total-cell"></span>
+                                </td>
+                            </tr>
+                            <tr th:if="${etudiants == null || etudiants.isEmpty()}">
+                                <td colspan="6" class="empty-state">
+                                    <i class="fas fa-users-slash text-4xl opacity-50 mb-3"></i>
+                                    <p class="mb-0 fw-bold">Aucun étudiant dans cette classe</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6 pt-4 border-t border-outline-variant">
+                    <div class="text-on-surface-variant/60 text-sm flex items-center gap-2">
+                        <i class="fas fa-info-circle"></i>
+                        Saisissez les notes sur 20 pour chaque étudiant
+                    </div>
+                    <button type="submit" class="bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-full font-medium transition-all flex items-center gap-2 shadow-md hover:shadow-lg" th:if="${not #lists.isEmpty(etudiants)}">
+                        <i class="fas fa-save"></i>
+                        Enregistrer les notes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+        
+        // Initialisation des totaux
+        document.querySelectorAll('tbody tr').forEach(row => {
+            const inputs = row.querySelectorAll('.note-input');
+            if (inputs.length >= 2) {
+                const etudiantId = inputs[0].name.split('_')[1];
+                updateTotal(inputs[0], etudiantId);
+            }
+        });
+    });
+
+    function updateTotal(input, etudiantId) {
+        let row = input.closest('tr');
+        let samediInput = row.querySelector('input[name="noteSamedi_' + etudiantId + '"]');
+        let dimancheInput = row.querySelector('input[name="noteDimanche_' + etudiantId + '"]');
+        
+        let samedi = parseFloat(samediInput.value) || 0;
+        let dimanche = parseFloat(dimancheInput.value) || 0;
+        let total = samedi + dimanche;
+        total = Math.min(total, 20);
+        
+        let totalSpan = document.getElementById('total_' + etudiantId);
+        totalSpan.textContent = total.toFixed(2);
+        
+        if (total < 10) {
+            totalSpan.className = 'total-cell total-low';
+        } else if (total >= 16) {
+            totalSpan.className = 'total-cell total-high';
+        } else {
+            totalSpan.className = 'total-cell';
+        }
+    }
+    
+    function validateNote(input) {
+        let value = parseFloat(input.value);
+        if (isNaN(value)) {
+            input.value = '';
+            return;
+        }
+        if (value < 0) input.value = 0;
+        if (value > 20) input.value = 20;
+        if (value % 0.5 !== 0) {
+            input.value = Math.round(value * 2) / 2;
+        }
+    }
+    
+    function changeTrimestre() {
+        let trimestre = document.getElementById('trimestreSelect').value;
+        let annee = document.getElementById('anneeSelect').value;
+        window.location.href = '/admin/notes/classe/' + [[${classe.idC}]] + '?trimestre=' + trimestre + '&anneeScolaire=' + annee;
+    }
+    
+    function changeAnnee() {
+        let trimestre = document.getElementById('trimestreSelect').value;
+        let annee = document.getElementById('anneeSelect').value;
+        window.location.href = '/admin/notes/classe/' + [[${classe.idC}]] + '?trimestre=' + trimestre + '&anneeScolaire=' + annee;
+    }
+    
+    function applyFilters() {
+        changeTrimestre();
+    }
+    
+    // Auto-dismiss alerts
+    setTimeout(function() {
+        document.querySelectorAll('.alert').forEach(function(alert) {
+            new bootstrap.Alert(alert).close();
+        });
+    }, 5000);
+</script>
+</body>
+</html>

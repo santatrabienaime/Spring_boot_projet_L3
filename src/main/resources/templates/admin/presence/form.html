@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fiche de présence - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .card:hover {
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .filter-section {
+            background: #f8f9fa;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+
+        .filter-section.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i { color: #3498db; width: 16px; }
+
+        .form-control, .form-select {
+            border-radius: 0.8rem;
+            border: 2px solid #e9ecef;
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+            outline: none;
+        }
+
+        .selected-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .btn.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .alert-info-custom {
+            border-radius: 1rem;
+            background: #e3f2fd;
+            border-left: 4px solid #3498db;
+            padding: 1rem 1.2rem;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link active">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-calendar-check text-primary me-2"></i>
+                Fiche de présence
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Générez et exportez les fiches de présence</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            Retour au dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center">
+                    <i class="fas fa-calendar-check text-primary"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">Paramètres de la fiche</h2>
+                    <p class="text-xs text-on-surface-variant/60">Sélectionnez les critères pour générer la fiche</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-4 sm:p-6">
+            <!-- Filtre Classe -->
+            <div class="filter-section" id="classeSection">
+                <h6 class="flex items-center gap-2 text-sm font-bold text-on-surface mb-3">
+                    <i class="fas fa-chalkboard text-primary"></i>
+                    Filtrer par classe
+                </h6>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-2">
+                        <select name="classeId" id="classeId" class="form-select">
+                            <option value="">-- Sélectionner une classe --</option>
+                            <option th:each="c : ${classes}" th:value="${c.idC}" th:text="${c.nomC}"></option>
+                        </select>
+                        <p class="text-on-surface-variant/50 text-xs mt-1">Génère la fiche de présence pour cette classe</p>
+                    </div>
+                    <div>
+                        <button type="button" class="bg-surface-container hover:bg-surface-container-high text-on-surface px-4 py-2 rounded-full text-sm font-medium transition-all w-full flex items-center justify-center gap-2" id="clearClasseBtn">
+                            <i class="fas fa-times"></i> Effacer
+                        </button>
+                    </div>
+                </div>
+                <div id="classeSelectedBadge" class="selected-badge hidden">
+                    <i class="fas fa-check-circle"></i> Classe sélectionnée: <span id="selectedClasseName"></span>
+                </div>
+            </div>
+
+            <!-- Filtre Fikambanana -->
+            <div class="filter-section" id="fikambananaSection">
+                <h6 class="flex items-center gap-2 text-sm font-bold text-on-surface mb-3">
+                    <i class="fas fa-handshake text-primary"></i>
+                    Filtrer par fikambanana
+                </h6>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="md:col-span-2">
+                        <select name="fikambananaId" id="fikambananaId" class="form-select">
+                            <option value="">-- Sélectionner un fikambanana --</option>
+                            <option th:each="f : ${fikambananas}" th:value="${f.idF}" th:text="${f.nomFik}"></option>
+                        </select>
+                        <p class="text-on-surface-variant/50 text-xs mt-1">Génère la fiche de présence pour ce fikambanana</p>
+                    </div>
+                    <div>
+                        <button type="button" class="bg-surface-container hover:bg-surface-container-high text-on-surface px-4 py-2 rounded-full text-sm font-medium transition-all w-full flex items-center justify-center gap-2" id="clearFikambananaBtn">
+                            <i class="fas fa-times"></i> Effacer
+                        </button>
+                    </div>
+                </div>
+                <div id="fikambananaSelectedBadge" class="selected-badge hidden">
+                    <i class="fas fa-check-circle"></i> Fikambanana sélectionné: <span id="selectedFikambananaName"></span>
+                </div>
+            </div>
+
+            <!-- Période -->
+            <div class="filter-section">
+                <h6 class="flex items-center gap-2 text-sm font-bold text-on-surface mb-3">
+                    <i class="fas fa-calendar-alt text-primary"></i>
+                    Période
+                </h6>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="form-label"><i class="fas fa-calendar-week"></i> Mois</label>
+                        <select name="mois" id="mois" class="form-select">
+                            <option value="1">Janvier</option>
+                            <option value="2">Février</option>
+                            <option value="3">Mars</option>
+                            <option value="4">Avril</option>
+                            <option value="5">Mai</option>
+                            <option value="6">Juin</option>
+                            <option value="7">Juillet</option>
+                            <option value="8">Août</option>
+                            <option value="9">Septembre</option>
+                            <option value="10">Octobre</option>
+                            <option value="11">Novembre</option>
+                            <option value="12">Décembre</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label"><i class="fas fa-calendar-alt"></i> Année</label>
+                        <input type="number" name="annee" id="annee" class="form-control" value="2026" min="2020" max="2030">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message d'information -->
+            <div class="alert-info-custom mb-4" id="infoMessage">
+                <div class="flex items-start gap-3">
+                    <i class="fas fa-info-circle text-blue-600 text-xl"></i>
+                    <div>
+                        <strong>Information:</strong> Sélectionnez une classe OU un fikambanana pour générer la fiche de présence.
+                        <span id="selectedFilterInfo" class="block mt-1"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Boutons d'export -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+                <a th:href="@{/admin/presence/pdf}" class="btn bg-error hover:bg-error/80 text-white flex items-center justify-center gap-2" id="btnPdf">
+                    <i class="fas fa-file-pdf"></i> Exporter PDF
+                </a>
+                <a th:href="@{/admin/presence/excel}" class="btn bg-green-600 hover:bg-green-700 text-white flex items-center justify-center gap-2" id="btnExcel">
+                    <i class="fas fa-file-excel"></i> Exporter Excel
+                </a>
+                <a th:href="@{/admin/presence/word}" class="btn bg-blue-500 hover:bg-blue-600 text-white flex items-center justify-center gap-2" id="btnWord">
+                    <i class="fas fa-file-word"></i> Exporter Word
+                </a>
+            </div>
+
+            <!-- Retour -->
+            <div class="mt-6 text-center">
+                <a th:href="@{/admin/dashboard}" class="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center gap-1">
+                    <i class="fas fa-arrow-left"></i>
+                    Retour au tableau de bord
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle (mitovy amin'ny code 1)
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+    });
+
+    // Récupération des éléments
+    const classeSelect = document.getElementById('classeId');
+    const fikambananaSelect = document.getElementById('fikambananaId');
+    const moisSelect = document.getElementById('mois');
+    const anneeInput = document.getElementById('annee');
+    const classeBadge = document.getElementById('classeSelectedBadge');
+    const fikambananaBadge = document.getElementById('fikambananaSelectedBadge');
+    const selectedClasseName = document.getElementById('selectedClasseName');
+    const selectedFikambananaName = document.getElementById('selectedFikambananaName');
+    const selectedFilterInfo = document.getElementById('selectedFilterInfo');
+    
+    // Définir le mois actuel par défaut
+    const currentMonth = new Date().getMonth() + 1;
+    moisSelect.value = currentMonth;
+    
+    // Fonction pour mettre à jour l'affichage
+    function updateFilters() {
+        const classeValue = classeSelect.value;
+        const fikambananaValue = fikambananaSelect.value;
+        const classeText = classeSelect.options[classeSelect.selectedIndex]?.text || '';
+        const fikambananaText = fikambananaSelect.options[fikambananaSelect.selectedIndex]?.text || '';
+        
+        // Réinitialiser les badges
+        classeBadge.classList.add('hidden');
+        fikambananaBadge.classList.add('hidden');
+        
+        // Réinitialiser l'état des selects
+        classeSelect.disabled = false;
+        fikambananaSelect.disabled = false;
+        
+        // Enlever la classe disabled des sections
+        document.getElementById('classeSection').classList.remove('disabled');
+        document.getElementById('fikambananaSection').classList.remove('disabled');
+        
+        // Si classe est sélectionnée
+        if (classeValue && classeValue !== '') {
+            selectedClasseName.textContent = classeText;
+            classeBadge.classList.remove('hidden');
+            fikambananaSelect.disabled = true;
+            document.getElementById('fikambananaSection').classList.add('disabled');
+            selectedFilterInfo.innerHTML = '<i class="fas fa-chalkboard me-1"></i> <strong>Filtre actif: Classe - ' + classeText + '</strong>';
+        }
+        // Si fikambanana est sélectionné
+        else if (fikambananaValue && fikambananaValue !== '') {
+            selectedFikambananaName.textContent = fikambananaText;
+            fikambananaBadge.classList.remove('hidden');
+            classeSelect.disabled = true;
+            document.getElementById('classeSection').classList.add('disabled');
+            selectedFilterInfo.innerHTML = '<i class="fas fa-handshake me-1"></i> <strong>Filtre actif: Fikambanana - ' + fikambananaText + '</strong>';
+        }
+        // Aucun filtre sélectionné
+        else {
+            selectedFilterInfo.innerHTML = '<i class="fas fa-exclamation-triangle me-1"></i> <strong class="text-yellow-600">Aucun filtre sélectionné. Veuillez choisir une classe ou un fikambanana.</strong>';
+        }
+        
+        updateExportLinks();
+    }
+    
+    // Effacer la sélection classe
+    function clearClasse() {
+        classeSelect.value = '';
+        classeSelect.disabled = false;
+        document.getElementById('classeSection').classList.remove('disabled');
+        updateFilters();
+    }
+    
+    // Effacer la sélection fikambanana
+    function clearFikambanana() {
+        fikambananaSelect.value = '';
+        fikambananaSelect.disabled = false;
+        document.getElementById('fikambananaSection').classList.remove('disabled');
+        updateFilters();
+    }
+    
+    // Mise à jour des liens d'export
+    function updateExportLinks() {
+        var classeId = classeSelect.value;
+        var fikambananaId = fikambananaSelect.value;
+        var mois = moisSelect.value;
+        var annee = anneeInput.value;
+        
+        var params = '?mois=' + mois + '&annee=' + annee;
+        
+        if (classeId && classeId !== '' && !classeSelect.disabled) {
+            params += '&classeId=' + classeId;
+        } else if (fikambananaId && fikambananaId !== '' && !fikambananaSelect.disabled) {
+            params += '&fikambananaId=' + fikambananaId;
+        }
+        
+        var baseUrl = '/admin/presence/';
+        document.getElementById('btnPdf').href = baseUrl + 'pdf' + params;
+        document.getElementById('btnExcel').href = baseUrl + 'excel' + params;
+        document.getElementById('btnWord').href = baseUrl + 'word' + params;
+        
+        // Gérer l'état des boutons
+        const hasFilter = (classeId && classeId !== '' && !classeSelect.disabled) || 
+                          (fikambananaId && fikambananaId !== '' && !fikambananaSelect.disabled);
+        
+        const btns = [document.getElementById('btnPdf'), document.getElementById('btnExcel'), document.getElementById('btnWord')];
+        btns.forEach(btn => {
+            if (!hasFilter) {
+                btn.classList.add('disabled');
+                btn.style.opacity = '0.5';
+                btn.style.pointerEvents = 'none';
+            } else {
+                btn.classList.remove('disabled');
+                btn.style.opacity = '1';
+                btn.style.pointerEvents = 'auto';
+            }
+        });
+    }
+    
+    // Écouteurs d'événements
+    classeSelect.addEventListener('change', updateFilters);
+    fikambananaSelect.addEventListener('change', updateFilters);
+    moisSelect.addEventListener('change', updateExportLinks);
+    anneeInput.addEventListener('change', updateExportLinks);
+    anneeInput.addEventListener('input', updateExportLinks);
+    
+    document.getElementById('clearClasseBtn').addEventListener('click', clearClasse);
+    document.getElementById('clearFikambananaBtn').addEventListener('click', clearFikambanana);
+    
+    // Initialisation
+    updateFilters();
+</script>
+</body>
+</html>

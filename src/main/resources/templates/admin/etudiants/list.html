@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des étudiants - Admin Catéchèse</title>
+
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e0e3e5","surface-container-low": "#f2f4f6",
+              "on-primary": "#ffffff","on-surface-variant": "#45464d","surface-bright": "#f7f9fb",
+              "on-surface": "#191c1e","primary": "#000000","surface-tint": "#4059aa",
+              "background": "#f0f2f8","error": "#ba1a1a","surface-container-high": "#e6e8ea",
+              "on-primary-container": "#6780d3","surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6","outline": "#76777d","outline-variant": "#c6c6cd",
+              "primary-container": "#00164e","surface": "#f7f9fb","surface-container": "#eceef0",
+              "inverse-surface": "#2d3133","secondary": "#246a51","on-error-container": "#93000a",
+            },
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, h2, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%),
+                              radial-gradient(circle at 80% 100%, rgba(36,106,81,0.05) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* ── PAGE HEADER ── */
+        .page-header {
+            background: linear-gradient(135deg, #00164e 0%, #4059aa 100%);
+            border-radius: 1.25rem;
+            padding: 1.5rem 2rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; top: -50%; right: -5%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+        }
+
+        /* ── FILTER CARD ── */
+        .filter-card {
+            background: white;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(198,198,205,0.4);
+            padding: 1.25rem 1.5rem;
+        }
+        .filter-input {
+            border: 1.5px solid #e0e3e5;
+            border-radius: 0.625rem;
+            padding: 0.5rem 0.875rem;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+            background: #f7f9fb;
+            color: #191c1e;
+            width: 100%;
+        }
+        .filter-input:focus {
+            border-color: #4059aa;
+            box-shadow: 0 0 0 3px rgba(64,89,170,0.12);
+            outline: none;
+            background: white;
+        }
+        .filter-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #45464d;
+            margin-bottom: 0.35rem;
+            display: block;
+        }
+
+        /* ── MAIN CARD ── */
+        .main-card {
+            background: white;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(198,198,205,0.4);
+            overflow: hidden;
+        }
+
+        /* ── TABLE ── */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table thead th {
+            background: #f7f9fb;
+            border-bottom: 2px solid #eceef0;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #45464d;
+            padding: 0.875rem 0.875rem;
+            white-space: nowrap;
+        }
+        .data-table tbody tr {
+            border-bottom: 1px solid #f0f2f8;
+            transition: background 0.15s ease;
+        }
+        .data-table tbody tr:hover { background: #f7f9fb; }
+        .data-table tbody tr:last-child { border-bottom: none; }
+        .data-table tbody td {
+            padding: 0.75rem 0.875rem;
+            font-size: 0.8rem;
+            color: #45464d;
+            vertical-align: middle;
+        }
+
+        /* ── BADGES ── */
+        .id-pill {
+            background: #eceef0; color: #45464d;
+            padding: 0.2rem 0.6rem; border-radius: 9999px;
+            font-size: 0.7rem; font-weight: 700;
+        }
+        .badge-m { background: #e3f2fd; color: #1565c0; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+        .badge-f { background: #fce4ec; color: #c62828; padding: 0.2rem 0.65rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+        .dash-cell { color: #c6c6cd; }
+
+        /* ── ACTIONS ── */
+        .btn-edit {
+            background: #fef3c7; color: #d97706;
+            padding: 0.3rem 0.7rem; border-radius: 9999px;
+            font-size: 0.7rem; font-weight: 600;
+            transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 0.25rem;
+            border: 1px solid transparent;
+        }
+        .btn-edit:hover { background: #f59e0b; color: white; transform: translateY(-1px); }
+        .btn-del {
+            background: #fee2e2; color: #dc2626;
+            padding: 0.3rem 0.7rem; border-radius: 9999px;
+            font-size: 0.7rem; font-weight: 600;
+            transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 0.25rem;
+            border: 1px solid transparent;
+        }
+        .btn-del:hover { background: #dc2626; color: white; transform: translateY(-1px); }
+
+        /* ── EXPORT BTNS ── */
+        .btn-export {
+            padding: 0.45rem 1rem; border-radius: 9999px;
+            font-size: 0.75rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 0.35rem;
+            transition: all 0.2s ease; border: none; cursor: pointer;
+        }
+        .btn-export:hover { transform: translateY(-2px); }
+
+        /* ── SUGGESTION CHIPS ── */
+        .chip {
+            background: #eceef0; color: #45464d;
+            padding: 0.25rem 0.75rem; border-radius: 9999px;
+            font-size: 0.7rem; font-weight: 600; cursor: pointer;
+            transition: all 0.2s ease; border: 1px solid transparent;
+        }
+        .chip:hover { background: #4059aa; color: white; }
+
+        /* ── PAGINATION ── */
+        .pagination { display: flex; align-items: center; gap: 0.25rem; justify-content: center; margin-top: 1.25rem; }
+        .page-btn {
+            width: 2rem; height: 2rem; border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 600; color: #45464d;
+            transition: all 0.15s ease; cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .page-btn:hover { background: #eceef0; color: #00164e; }
+        .page-btn.active { background: #00164e; color: white; }
+        .page-btn.disabled { opacity: 0.3; pointer-events: none; }
+
+        /* ── EMPTY STATE ── */
+        .empty-state { text-align: center; padding: 3.5rem 1rem; color: #45464d; }
+
+        /* ── ANIM ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .anim { animation: fadeUp 0.4s ease both; }
+        .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.1s; }
+        .d3 { animation-delay: 0.15s; } .d4 { animation-delay: 0.2s; }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link active">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- ══ CONTENT ══ -->
+<main class="pt-20 sm:pt-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-5 pb-12">
+
+    <!-- Page header -->
+    <div class="page-header anim d1">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
+            <div>
+                <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Gestion</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white" style="font-family:'DM Serif Display',serif;">Étudiants</h1>
+                <p class="text-white/70 text-sm mt-1">Recherchez, filtrez et gérez les étudiants</p>
+            </div>
+            <a th:href="@{/admin/etudiants/add}"
+               class="flex items-center gap-2 bg-white text-[#00164e] px-5 py-2.5 rounded-full text-sm font-bold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
+                <i class="fas fa-plus"></i> Nouvel étudiant
+            </a>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-card anim d2">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#45464d]/60 mb-3">Filtres de recherche</p>
+        <form method="get" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end" id="searchForm">
+            <div>
+                <label class="filter-label">Nom</label>
+                <input type="text" name="nom" class="filter-input" th:value="${nom}" placeholder="Rechercher..." id="searchNom">
+            </div>
+            <div>
+                <label class="filter-label">Prénom</label>
+                <input type="text" name="prenom" class="filter-input" th:value="${prenom}" placeholder="Rechercher..." id="searchPrenom">
+            </div>
+            <div>
+                <label class="filter-label">Classe</label>
+                <select name="classeId" class="filter-input" id="searchClasse">
+                    <option value="">Toutes</option>
+                    <option th:each="c : ${classes}" th:value="${c.idC}" th:text="${c.nomC}" th:selected="${classeId != null and classeId == c.idC}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="filter-label">Quartier</label>
+                <select name="quartierId" class="filter-input" id="searchQuartier">
+                    <option value="">Tous</option>
+                    <option th:each="q : ${quartiers}" th:value="${q.idQ}" th:text="${q.nomQuar}" th:selected="${quartierId != null and quartierId == q.idQ}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="filter-label">Fikambanana</label>
+                <select name="fikambananaId" class="filter-input" id="searchFikambanana">
+                    <option value="">Tous</option>
+                    <option th:each="f : ${fikambananas}" th:value="${f.idF}" th:text="${f.nomFik}" th:selected="${fikambananaId != null and fikambananaId == f.idF}"></option>
+                </select>
+            </div>
+            <div>
+                <button type="submit"
+                    class="w-full flex items-center justify-center gap-2 bg-[#00164e] hover:bg-[#4059aa] text-white px-4 py-2 rounded-full text-sm font-semibold transition-colors" style="height:2.25rem">
+                    <i class="fas fa-search text-xs"></i> Rechercher
+                </button>
+            </div>
+        </form>
+
+        <!-- Suggestions -->
+        <div class="flex items-center gap-2 mt-3 flex-wrap">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#45464d]/50">Suggestions :</span>
+            <button class="chip" onclick="applySuggestion('nom','Rakoto')">Rakoto</button>
+            <button class="chip" onclick="applySuggestion('nom','Razafy')">Razafy</button>
+            <button class="chip" onclick="applySuggestion('prenom','Jean')">Jean</button>
+            <button class="chip" onclick="applySuggestion('prenom','Marie')">Marie</button>
+        </div>
+    </div>
+
+    <!-- Table card -->
+    <div class="main-card anim d3">
+
+        <!-- Toolbar -->
+        <div class="flex flex-wrap justify-between items-center gap-3 px-5 py-4 border-b border-[#f0f2f8]">
+            <div class="flex flex-wrap gap-2">
+                <a th:href="@{/admin/etudiants/export/pdf(nom=${nom},prenom=${prenom},classeId=${classeId},quartierId=${quartierId},fikambananaId=${fikambananaId})}"
+                   class="btn-export bg-red-100 text-red-700 hover:bg-red-600 hover:text-white">
+                    <i class="fas fa-file-pdf text-xs"></i> PDF
+                </a>
+                <a th:href="@{/admin/etudiants/export/excel(nom=${nom},prenom=${prenom},classeId=${classeId},quartierId=${quartierId},fikambananaId=${fikambananaId})}"
+                   class="btn-export bg-green-100 text-green-700 hover:bg-green-600 hover:text-white">
+                    <i class="fas fa-file-excel text-xs"></i> Excel
+                </a>
+                <a th:href="@{/admin/etudiants/export/word(nom=${nom},prenom=${prenom},classeId=${classeId},quartierId=${quartierId},fikambananaId=${fikambananaId})}"
+                   class="btn-export bg-blue-100 text-blue-700 hover:bg-blue-600 hover:text-white">
+                    <i class="fas fa-file-word text-xs"></i> Word
+                </a>
+                <a th:href="@{/admin/etudiants/non-baptises}"
+                   class="btn-export bg-amber-100 text-amber-700 hover:bg-amber-500 hover:text-white">
+                    <i class="fas fa-water text-xs"></i> Non baptisés
+                </a>
+            </div>
+            <div class="text-xs text-[#45464d]/60 font-medium">
+                <i class="fas fa-users mr-1"></i>
+                <span th:text="${etudiantPage.totalElements}">0</span> étudiant(s)
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Nom</th><th>Prénom</th><th>Sexe</th>
+                        <th>Date naiss.</th><th>Classe</th><th>Quartier</th>
+                        <th>Fikambanana</th><th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="e : ${etudiantPage.content}">
+                        <td><span class="id-pill" th:text="${e.id}"></span></td>
+                        <td><span class="font-semibold text-[#191c1e]" th:text="${e.nom}"></span></td>
+                        <td th:text="${e.prenom}"></td>
+                        <td>
+                            <span th:class="${e.sexe.name() == 'Homme' ? 'badge-m' : 'badge-f'}"
+                                  th:text="${e.sexe.name() == 'Homme' ? '👨 Homme' : '👩 Femme'}"></span>
+                        </td>
+                        <td th:text="${e.dateNaiss != null ? #temporals.format(e.dateNaiss, 'dd/MM/yyyy') : ''}"></td>
+                        <td>
+                            <span th:if="${e.classe != null}" th:text="${e.classe.nomC}" class="text-[#4059aa] font-medium"></span>
+                            <span th:if="${e.classe == null}" class="dash-cell">—</span>
+                        </td>
+                        <td>
+                            <span th:if="${e.quartier != null}" th:text="${e.quartier.nomQuar}"></span>
+                            <span th:if="${e.quartier == null}" class="dash-cell">—</span>
+                        </td>
+                        <td>
+                            <span th:if="${e.fikambanana != null}" th:text="${e.fikambanana.nomFik}"></span>
+                            <span th:if="${e.fikambanana == null}" class="dash-cell">—</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="flex items-center justify-center gap-1.5">
+                                <a th:href="@{/admin/etudiants/edit/{id}(id=${e.id})}" class="btn-edit">
+                                    <i class="fas fa-pen text-xs"></i>
+                                </a>
+                                <a th:href="@{/admin/etudiants/delete/{id}(id=${e.id})}" class="btn-del"
+                                   onclick="return confirm('Supprimer cet étudiant ?')">
+                                    <i class="fas fa-trash text-xs"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${etudiantPage.empty}">
+                        <td colspan="9">
+                            <div class="empty-state">
+                                <i class="fas fa-users-slash text-4xl text-[#c6c6cd] mb-3 block"></i>
+                                <p class="font-semibold text-[#191c1e] mb-1">Aucun étudiant trouvé</p>
+                                <p class="text-xs text-[#45464d]/60">Modifiez vos critères ou ajoutez un nouvel étudiant</p>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div th:if="${totalPages > 0}" class="px-5 py-4 border-t border-[#f0f2f8]">
+            <div class="pagination">
+                <a th:href="@{/admin/etudiants(page=${currentPage-1},nom=${nom},prenom=${prenom},classeId=${classeId},quartierId=${quartierId},fikambananaId=${fikambananaId})}"
+                   th:class="${currentPage == 0} ? 'page-btn disabled' : 'page-btn'">
+                    <i class="fas fa-chevron-left text-xs"></i>
+                </a>
+                <a th:each="i : ${#numbers.sequence(0, totalPages-1)}"
+                   th:href="@{/admin/etudiants(page=${i},nom=${nom},prenom=${prenom},classeId=${classeId},quartierId=${quartierId},fikambananaId=${fikambananaId})}"
+                   th:class="${i == currentPage} ? 'page-btn active' : 'page-btn'"
+                   th:text="${i+1}"></a>
+                <a th:href="@{/admin/etudiants(page=${currentPage+1},nom=${nom},prenom=${prenom},classeId=${classeId},quartierId=${quartierId},fikambananaId=${fikambananaId})}"
+                   th:class="${currentPage == totalPages-1} ? 'page-btn disabled' : 'page-btn'">
+                    <i class="fas fa-chevron-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => {
+                menu.classList.toggle('hidden');
+                icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close';
+            });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+                menu.classList.add('hidden'); icon.textContent = 'menu';
+            }));
+        }
+        window.addEventListener('resize', () => {
+            if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) {
+                menu.classList.add('hidden'); if (icon) icon.textContent = 'menu';
+            }
+        });
+    });
+
+    function applySuggestion(field, value) {
+        const input = document.getElementById('search' + field.charAt(0).toUpperCase() + field.slice(1));
+        if (input) { input.value = value; setTimeout(() => document.getElementById('searchForm').submit(), 80); }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Communication - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e0e3e5","surface-container-low": "#f2f4f6",
+              "on-primary": "#ffffff","on-surface-variant": "#45464d","surface-bright": "#f7f9fb",
+              "on-surface": "#191c1e","primary": "#000000","surface-tint": "#4059aa",
+              "background": "#f0f2f8","error": "#ba1a1a","surface-container-high": "#e6e8ea",
+              "on-primary-container": "#6780d3","surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6","outline": "#76777d","outline-variant": "#c6c6cd",
+              "primary-container": "#00164e","surface": "#f7f9fb","surface-container": "#eceef0",
+              "inverse-surface": "#2d3133","secondary": "#246a51","on-error-container": "#93000a",
+            },
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00164e 0%, #4059aa 100%);
+            border-radius: 1.25rem; padding: 1.5rem 2rem; color: white;
+            position: relative; overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; top: -50%; right: -5%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .nav-tabs {
+            border-bottom: 2px solid #e0e3e5;
+            gap: 0.5rem;
+        }
+        .nav-tabs .nav-link {
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #45464d;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        .nav-tabs .nav-link:hover {
+            background: #f0f2f8;
+            color: #00164e;
+        }
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            color: white;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #45464d;
+            margin-bottom: 0.35rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-control, .form-select {
+            border-radius: 0.75rem;
+            border: 2px solid #e9ecef;
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #4059aa;
+            box-shadow: 0 0 0 3px rgba(64,89,170,0.15);
+            outline: none;
+            background: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border: none;
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,22,78,0.35); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate { animation: fadeInUp 0.4s ease both; }
+        
+        .alert {
+            border-radius: 0.8rem;
+            border: none;
+            padding: 0.75rem 1rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+        .alert-success {
+            background: #e6f7e6;
+            color: #2c7a4d;
+            border-left: 4px solid #28a745;
+        }
+        .alert-danger {
+            background: #fee;
+            color: #c53030;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link active">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="page-header animate">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
+            <div>
+                <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Communication</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white" style="font-family:'DM Serif Display',serif;">Centre de communication</h1>
+                <p class="text-white/70 text-sm mt-1">Envoyez des SMS et emails aux parents et catéchistes</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-full text-sm font-medium transition-all">
+                <span class="material-symbols-outlined text-sm">dashboard</span> Retour au dashboard
+            </a>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs mb-6" id="commTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="sms-tab" data-bs-toggle="tab" data-bs-target="#sms" type="button" role="tab">
+                <i class="fas fa-sms me-2"></i> SMS
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email" type="button" role="tab">
+                <i class="fas fa-envelope me-2"></i> Email
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="bulk-tab" data-bs-toggle="tab" data-bs-target="#bulk" type="button" role="tab">
+                <i class="fas fa-bullhorn me-2"></i> Diffusion massive
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- SMS Tab -->
+        <div class="tab-pane fade show active" id="sms" role="tabpanel">
+            <div class="card p-6 animate">
+                <div class="flex items-center gap-3 mb-5 pb-3 border-b border-outline-variant">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00164e]/10 to-[#4059aa]/15 flex items-center justify-center">
+                        <i class="fas fa-sms text-[#4059aa]"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-on-surface">Envoyer un SMS</h3>
+                        <p class="text-xs text-on-surface-variant/60">Message instantané aux parents et catéchistes</p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-users"></i> Destinataire</label>
+                    <select id="smsRecipientType" class="form-select w-full mb-3" onchange="toggleSmsRecipient()">
+                        <option value="single">Numéro unique</option>
+                        <option value="parents">Tous les parents</option>
+                        <option value="catechistes">Tous les catéchistes</option>
+                        <option value="classe">Par classe</option>
+                    </select>
+                    <div id="smsSingleInput" class="mb-3">
+                        <input type="tel" id="smsPhone" class="form-control w-full" placeholder="034 00 000 00">
+                    </div>
+                    <div id="smsClasseSelect" style="display:none" class="mb-3">
+                        <select id="smsClasseId" class="form-select w-full">
+                            <option value="">-- Sélectionner une classe --</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-comment"></i> Message</label>
+                    <textarea id="smsMessage" class="form-control w-full" rows="4" placeholder="Votre message..."></textarea>
+                    <div class="text-right text-sm text-gray-400 mt-1"><span id="smsCharCount">0</span>/160 caractères</div>
+                </div>
+                <button onclick="sendSms()" class="btn-primary w-full sm:w-auto">
+                    <i class="fas fa-paper-plane me-2"></i> Envoyer le SMS
+                </button>
+                <div id="smsResult" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Email Tab -->
+        <div class="tab-pane fade" id="email" role="tabpanel">
+            <div class="card p-6 animate">
+                <div class="flex items-center gap-3 mb-5 pb-3 border-b border-outline-variant">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00164e]/10 to-[#4059aa]/15 flex items-center justify-center">
+                        <i class="fas fa-envelope text-[#4059aa]"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-on-surface">Envoyer un email</h3>
+                        <p class="text-xs text-on-surface-variant/60">Communication officielle par email</p>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-users"></i> Destinataire</label>
+                    <select id="emailRecipientType" class="form-select w-full mb-3" onchange="toggleEmailRecipient()">
+                        <option value="single">Email unique</option>
+                        <option value="catechistes">Tous les catéchistes</option>
+                    </select>
+                    <div id="emailSingleInput" class="mb-3">
+                        <input type="email" id="emailAddress" class="form-control w-full" placeholder="exemple@domaine.com">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-heading"></i> Objet</label>
+                    <input type="text" id="emailSubject" class="form-control w-full" placeholder="Objet de l'email">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label"><i class="fas fa-file-alt"></i> Contenu</label>
+                    <textarea id="emailContent" class="form-control w-full" rows="6" placeholder="Votre message..."></textarea>
+                </div>
+                <button onclick="sendEmail()" class="btn-primary w-full sm:w-auto">
+                    <i class="fas fa-paper-plane me-2"></i> Envoyer l'email
+                </button>
+                <div id="emailResult" class="mt-3"></div>
+            </div>
+        </div>
+
+        <!-- Bulk Tab -->
+        <div class="tab-pane fade" id="bulk" role="tabpanel">
+            <div class="card p-6 animate">
+                <div class="flex items-center gap-3 mb-5 pb-3 border-b border-outline-variant">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00164e]/10 to-[#4059aa]/15 flex items-center justify-center">
+                        <i class="fas fa-bullhorn text-[#4059aa]"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-on-surface">Diffusion massive</h3>
+                        <p class="text-xs text-on-surface-variant/60">Envoyez des communications à grande échelle</p>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="form-label"><i class="fas fa-chalkboard"></i> Cibler par classe</label>
+                        <select id="bulkClasseId" class="form-select w-full mb-3">
+                            <option value="">Toutes les classes</option>
+                        </select>
+                        <label class="form-label"><i class="fas fa-sms"></i> Message SMS</label>
+                        <textarea id="bulkSmsMessage" class="form-control w-full" rows="3" placeholder="Message SMS (optionnel)"></textarea>
+                        <div class="text-right text-sm text-gray-400 mt-1"><span id="bulkSmsCharCount">0</span>/160</div>
+                    </div>
+                    <div>
+                        <label class="form-label"><i class="fas fa-envelope"></i> Objet email</label>
+                        <input type="text" id="bulkEmailSubject" class="form-control w-full mb-3" placeholder="Objet de l'email (optionnel)">
+                        <label class="form-label"><i class="fas fa-file-alt"></i> Contenu email</label>
+                        <textarea id="bulkEmailContent" class="form-control w-full" rows="3" placeholder="Contenu de l'email (optionnel)"></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center mt-6 pt-4 border-t border-outline-variant">
+                    <div class="text-sm text-gray-400">
+                        <i class="fas fa-info-circle"></i> Au moins un message (SMS ou email) est requis
+                    </div>
+                    <button onclick="sendBulk()" class="btn-primary">
+                        <i class="fas fa-paper-plane me-2"></i> Lancer la diffusion
+                    </button>
+                </div>
+                <div id="bulkResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const menuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+    
+    if (menuButton && mobileMenu && menuIcon) {
+        menuButton.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+            menuIcon.textContent = mobileMenu.classList.contains('hidden') ? 'menu' : 'close';
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenu.classList.add('hidden');
+                menuIcon.textContent = 'menu';
+            });
+        });
+    }
+    
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 1024 && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            if (menuIcon) menuIcon.textContent = 'menu';
+        }
+    });
+
+    const smsMsg = document.getElementById('smsMessage');
+    const bulkSms = document.getElementById('bulkSmsMessage');
+    
+    function updateCount(textarea, spanId) {
+        if (textarea) {
+            textarea.addEventListener('input', function() {
+                const span = document.getElementById(spanId);
+                if (span) span.textContent = this.value.length;
+            });
+        }
+    }
+    if (smsMsg) updateCount(smsMsg, 'smsCharCount');
+    if (bulkSms) updateCount(bulkSms, 'bulkSmsCharCount');
+    
+    // Charger les classes
+    fetch('/admin/etudiants/api/classes')
+        .then(res => res.json())
+        .then(data => {
+            const selects = ['smsClasseId', 'bulkClasseId'];
+            selects.forEach(id => {
+                const sel = document.getElementById(id);
+                if (sel && data) {
+                    data.forEach(c => {
+                        let opt = document.createElement('option');
+                        opt.value = c.id;
+                        opt.textContent = c.nom;
+                        sel.appendChild(opt);
+                    });
+                }
+            });
+        })
+        .catch(err => console.error('Erreur chargement classes:', err));
+});
+
+function toggleSmsRecipient() {
+    const type = document.getElementById('smsRecipientType').value;
+    const singleDiv = document.getElementById('smsSingleInput');
+    const classeDiv = document.getElementById('smsClasseSelect');
+    if (singleDiv) singleDiv.style.display = type === 'single' ? 'block' : 'none';
+    if (classeDiv) classeDiv.style.display = type === 'classe' ? 'block' : 'none';
+}
+
+function toggleEmailRecipient() {
+    const type = document.getElementById('emailRecipientType').value;
+    const singleDiv = document.getElementById('emailSingleInput');
+    if (singleDiv) singleDiv.style.display = type === 'single' ? 'block' : 'none';
+}
+
+async function sendSms() {
+    const type = document.getElementById('smsRecipientType').value;
+    const message = document.getElementById('smsMessage').value;
+    if (!message.trim()) {
+        alert('Veuillez saisir un message');
+        return;
+    }
+    
+    let payload = { message: message };
+    
+    if (type === 'single') {
+        const phone = document.getElementById('smsPhone').value;
+        if (!phone.trim()) {
+            alert('Veuillez saisir un numéro de téléphone');
+            return;
+        }
+        payload.phone = phone;
+    } else if (type === 'classe') {
+        const classeId = document.getElementById('smsClasseId').value;
+        if (!classeId) {
+            alert('Veuillez sélectionner une classe');
+            return;
+        }
+        payload.classeId = classeId;
+    }
+    
+    const res = await fetch('/admin/communication/api/send-sms', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    const resultDiv = document.getElementById('smsResult');
+    if (resultDiv) {
+        resultDiv.innerHTML = `<div class="alert alert-${result.success ? 'success' : 'danger'} alert-dismissible fade show">
+            <i class="fas ${result.success ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            ${result.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+        if (result.success) document.getElementById('smsMessage').value = '';
+        setTimeout(() => { if (resultDiv.firstChild) resultDiv.firstChild.remove(); }, 5000);
+    }
+}
+
+async function sendEmail() {
+    const type = document.getElementById('emailRecipientType').value;
+    const subject = document.getElementById('emailSubject').value;
+    const content = document.getElementById('emailContent').value;
+    
+    if (!subject.trim() || !content.trim()) {
+        alert('Veuillez saisir un objet et un contenu');
+        return;
+    }
+    
+    let payload = { subject: subject, content: content };
+    if (type === 'single') {
+        const email = document.getElementById('emailAddress').value;
+        if (!email.trim()) {
+            alert('Veuillez saisir une adresse email');
+            return;
+        }
+        payload.email = email;
+    }
+    
+    const res = await fetch('/admin/communication/api/send-email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    const resultDiv = document.getElementById('emailResult');
+    if (resultDiv) {
+        resultDiv.innerHTML = `<div class="alert alert-${result.success ? 'success' : 'danger'} alert-dismissible fade show">
+            <i class="fas ${result.success ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            ${result.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+        if (result.success) {
+            document.getElementById('emailSubject').value = '';
+            document.getElementById('emailContent').value = '';
+        }
+        setTimeout(() => { if (resultDiv.firstChild) resultDiv.firstChild.remove(); }, 5000);
+    }
+}
+
+async function sendBulk() {
+    const smsMessage = document.getElementById('bulkSmsMessage').value;
+    const emailSubject = document.getElementById('bulkEmailSubject').value;
+    const emailContent = document.getElementById('bulkEmailContent').value;
+    const classeId = document.getElementById('bulkClasseId').value || null;
+    
+    if (!smsMessage.trim() && (!emailSubject.trim() || !emailContent.trim())) {
+        alert('Veuillez saisir au moins un message SMS ou un email');
+        return;
+    }
+    
+    const payload = {
+        smsMessage: smsMessage,
+        emailSubject: emailSubject,
+        emailContent: emailContent,
+        classeId: classeId
+    };
+    
+    const res = await fetch('/admin/communication/api/send-bulk', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const result = await res.json();
+    const resultDiv = document.getElementById('bulkResult');
+    if (resultDiv) {
+        resultDiv.innerHTML = `<div class="alert alert-${result.success ? 'success' : 'danger'} alert-dismissible fade show">
+            <i class="fas ${result.success ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            ${result.message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>`;
+        if (result.success) {
+            document.getElementById('bulkSmsMessage').value = '';
+            document.getElementById('bulkEmailSubject').value = '';
+            document.getElementById('bulkEmailContent').value = '';
+        }
+        setTimeout(() => { if (resultDiv.firstChild) resultDiv.firstChild.remove(); }, 5000);
+    }
+}
+</script>
+</body>
+</html>

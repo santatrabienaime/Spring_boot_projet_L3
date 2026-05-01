@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Centre d'aide - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .help-card {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .help-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #3498db, #2980b9);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .help-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .help-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .support-section {
+            background: linear-gradient(135deg, #1e4663, #2c7da0);
+            border-radius: 1.2rem;
+            padding: 1.8rem;
+            color: white;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .help-card, .info-card, .support-section {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-circle-info text-primary me-2"></i>
+                Centre d'aide
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Besoin d'assistance ? Consultez nos ressources et guides</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            Retour au dashboard
+        </a>
+    </div>
+
+    <!-- Cartes d'aide -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="help-card" onclick="window.location.href='/admin/aide/faq'">
+            <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-question-circle text-3xl text-primary"></i>
+            </div>
+            <h3 class="text-xl font-bold text-on-surface mb-2">FAQ</h3>
+            <p class="text-on-surface-variant/70 text-sm mb-4">Questions fréquemment posées et réponses rapides</p>
+            <span class="inline-flex items-center gap-2 text-primary font-medium text-sm">
+                Consulter <i class="fas fa-arrow-right"></i>
+            </span>
+        </div>
+
+        <div class="help-card" onclick="window.location.href='/admin/aide/manuel'">
+            <div class="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-book-open text-3xl text-green-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-on-surface mb-2">Manuel d'utilisation</h3>
+            <p class="text-on-surface-variant/70 text-sm mb-4">Guide complet pour maîtriser toutes les fonctionnalités</p>
+            <span class="inline-flex items-center gap-2 text-green-600 font-medium text-sm">
+                Lire <i class="fas fa-arrow-right"></i>
+            </span>
+        </div>
+
+        <div class="help-card" onclick="window.location.href='/admin/aide/tutoriels'">
+            <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-video text-3xl text-purple-600"></i>
+            </div>
+            <h3 class="text-xl font-bold text-on-surface mb-2">Tutoriels vidéo</h3>
+            <p class="text-on-surface-variant/70 text-sm mb-4">Vidéos explicatives pour une prise en main rapide</p>
+            <span class="inline-flex items-center gap-2 text-purple-600 font-medium text-sm">
+                Voir <i class="fas fa-arrow-right"></i>
+            </span>
+        </div>
+    </div>
+
+    <!-- Informations application -->
+    <div class="info-card mb-6">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-primary/10 to-transparent">
+            <h3 class="font-bold text-lg text-on-surface flex items-center gap-2">
+                <i class="fas fa-info-circle text-primary"></i>
+                Informations sur l'application
+            </h3>
+        </div>
+        <div class="p-4 sm:p-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-surface-container-low p-3 rounded-xl">
+                    <p class="text-xs text-on-surface-variant/60 uppercase">Version</p>
+                    <p class="font-semibold text-on-surface">2.0.0</p>
+                </div>
+                <div class="bg-surface-container-low p-3 rounded-xl">
+                    <p class="text-xs text-on-surface-variant/60 uppercase">Mise à jour</p>
+                    <p class="font-semibold text-on-surface">Avril 2026</p>
+                </div>
+                <div class="bg-surface-container-low p-3 rounded-xl">
+                    <p class="text-xs text-on-surface-variant/60 uppercase">Développé par</p>
+                    <p class="font-semibold text-on-surface">Équipe Catéchèse</p>
+                </div>
+                <div class="bg-surface-container-low p-3 rounded-xl">
+                    <p class="text-xs text-on-surface-variant/60 uppercase">Licence</p>
+                    <p class="font-semibold text-on-surface">Usage interne</p>
+                </div>
+                <div class="bg-surface-container-low p-3 rounded-xl">
+                    <p class="text-xs text-on-surface-variant/60 uppercase">Framework</p>
+                    <p class="font-semibold text-on-surface">Spring Boot 3</p>
+                </div>
+                <div class="bg-surface-container-low p-3 rounded-xl">
+                    <p class="text-xs text-on-surface-variant/60 uppercase">Base de données</p>
+                    <p class="font-semibold text-on-surface">PostgreSQL</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Support -->
+    <div class="support-section text-center">
+        <h4 class="text-xl font-bold mb-2 flex items-center justify-center gap-2">
+            <i class="fas fa-headset"></i>
+            Besoin d'aide supplémentaire ?
+        </h4>
+        <p class="opacity-90 mb-4">Notre équipe de support est à votre disposition</p>
+        <div class="flex flex-wrap justify-center gap-3">
+            <a href="mailto:support@catechese.com" class="bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                <i class="fas fa-envelope"></i> support@catechese.com
+            </a>
+            <a href="tel:+261341234567" class="bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                <i class="fas fa-phone-alt"></i> +261 34 12 345 67
+            </a>
+            <a href="#" class="bg-white/20 hover:bg-white/30 text-white px-5 py-2.5 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+                <i class="fab fa-whatsapp"></i> WhatsApp
+            </a>
+        </div>
+        <p class="text-xs opacity-70 mt-4">
+            <i class="fas fa-clock me-1"></i> Support disponible du lundi au vendredi, 8h - 17h
+        </p>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle (mitovy amin'ny code 1)
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+    });
+</script>
+</body>
+</html>

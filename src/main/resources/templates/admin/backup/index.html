@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sauvegarde - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-container-highest": "#e0e3e5","surface-container-low": "#f2f4f6",
+              "on-primary": "#ffffff","on-surface-variant": "#45464d","surface-bright": "#f7f9fb",
+              "on-surface": "#191c1e","primary": "#000000","surface-tint": "#4059aa",
+              "background": "#f0f2f8","error": "#ba1a1a","surface-container-high": "#e6e8ea",
+              "on-primary-container": "#6780d3","surface-variant": "#e0e3e5",
+              "error-container": "#ffdad6","outline": "#76777d","outline-variant": "#c6c6cd",
+              "primary-container": "#00164e","surface": "#f7f9fb","surface-container": "#eceef0",
+              "inverse-surface": "#2d3133","secondary": "#246a51","on-error-container": "#93000a",
+            },
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00164e 0%, #4059aa 100%);
+            border-radius: 1.25rem; padding: 1.5rem 2rem; color: white;
+            position: relative; overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; top: -50%; right: -5%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border: none;
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            color: white;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,22,78,0.35); }
+        
+        .btn-secondary {
+            background: #f0f2f8;
+            color: #45464d;
+            border: 1px solid #e0e3e5;
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover { background: #e0e3e5; transform: translateY(-1px); }
+
+        .backup-item {
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f0f2f8;
+        }
+        .backup-item:last-child { border-bottom: none; }
+        .backup-item:hover { background: #f8f9fa; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate { animation: fadeInUp 0.4s ease both; }
+        
+        .alert {
+            border-radius: 0.8rem;
+            border: none;
+            padding: 1rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        .alert-success {
+            background: #e6f7e6;
+            color: #2c7a4d;
+            border-left: 4px solid #28a745;
+        }
+        .alert-danger {
+            background: #fee;
+            color: #c53030;
+            border-left: 4px solid #dc3545;
+        }
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .stat-card-icon {
+            width: 3.5rem;
+            height: 3.5rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link active">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+    <div class="page-header animate">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
+            <div>
+                <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Administration</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white" style="font-family:'DM Serif Display',serif;">Sauvegarde et restauration</h1>
+                <p class="text-white/70 text-sm mt-1">Gérez les sauvegardes automatiques de votre base de données</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-full text-sm font-medium transition-all">
+                <span class="material-symbols-outlined text-sm">dashboard</span> Retour au dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="mb-4"></div>
+
+    <!-- Statistics Cards -->
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+        <div class="card p-6 text-center animate" style="animation-delay: 0.05s">
+            <div class="stat-card-icon bg-[#00164e]/10 mx-auto">
+                <i class="fas fa-database text-2xl text-primary"></i>
+            </div>
+            <h3 class="font-bold text-on-surface text-lg">Sauvegarde automatique</h3>
+            <p class="text-sm text-on-surface-variant/60 mb-4">Tous les jours à 2h du matin</p>
+            <button onclick="createBackup()" class="btn-primary px-5 py-2 rounded-full text-sm w-full sm:w-auto">
+                <i class="fas fa-plus me-2"></i> Sauvegarder maintenant
+            </button>
+        </div>
+        <div class="card p-6 text-center animate" style="animation-delay: 0.1s">
+            <div class="stat-card-icon bg-blue-100 mx-auto">
+                <i class="fas fa-upload text-2xl text-blue-600"></i>
+            </div>
+            <h3 class="font-bold text-on-surface text-lg">Importer un backup</h3>
+            <p class="text-sm text-on-surface-variant/60 mb-4">Restaurez depuis un fichier .sql.gz</p>
+            <input type="file" id="backupFile" accept=".sql.gz" class="hidden">
+            <button onclick="document.getElementById('backupFile').click()" class="btn-secondary px-5 py-2 rounded-full text-sm w-full sm:w-auto">
+                <i class="fas fa-folder-open me-2"></i> Choisir un fichier
+            </button>
+        </div>
+        <div class="card p-6 text-center animate" style="animation-delay: 0.15s">
+            <div class="stat-card-icon bg-green-100 mx-auto">
+                <i class="fas fa-shield-alt text-2xl text-green-600"></i>
+            </div>
+            <h3 class="font-bold text-on-surface text-lg">Rétention</h3>
+            <p class="text-sm text-on-surface-variant/60">Les backups sont conservés <strong class="text-primary">30 jours</strong></p>
+            <div class="mt-3 text-xs text-gray-400">
+                <i class="fas fa-info-circle"></i> Suppression automatique
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup History -->
+    <div class="card animate" style="animation-delay: 0.2s">
+        <div class="p-5 border-b border-[#f0f2f8]">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00164e]/10 to-[#4059aa]/15 flex items-center justify-center">
+                    <i class="fas fa-history text-[#4059aa]"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-on-surface">Historique des backups</h3>
+                    <p class="text-xs text-on-surface-variant/60">Liste des sauvegardes disponibles</p>
+                </div>
+            </div>
+        </div>
+        <div id="backupList">
+            <div class="p-8 text-center text-gray-400">
+                <i class="fas fa-spinner fa-spin me-2"></i> Chargement...
+            </div>
+        </div>
+    </div>
+    
+    <!-- Information Footer -->
+    <div class="mt-6 text-center text-xs text-gray-400">
+        <i class="fas fa-database me-1"></i> Les sauvegardes sont stockées dans le répertoire <strong>./backups</strong>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mobile menu toggle
+    const menuButton = document.getElementById('mobile-menu-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuIcon = document.getElementById('menu-icon');
+    
+    if (menuButton && mobileMenu && menuIcon) {
+        menuButton.addEventListener('click', function() {
+            mobileMenu.classList.toggle('hidden');
+            menuIcon.textContent = mobileMenu.classList.contains('hidden') ? 'menu' : 'close';
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', function() {
+                mobileMenu.classList.add('hidden');
+                menuIcon.textContent = 'menu';
+            });
+        });
+    }
+    
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 1024 && mobileMenu && !mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+            if (menuIcon) menuIcon.textContent = 'menu';
+        }
+    });
+    
+    // Charger la liste des backups
+    loadBackups();
+    
+    // Gestionnaire pour le fichier upload
+    document.getElementById('backupFile').addEventListener('change', async function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        
+        showAlert('info', 'Upload en cours...');
+        
+        try {
+            const res = await fetch('/admin/backup/upload', { method: 'POST', body: formData });
+            const result = await res.json();
+            showAlert(result.success ? 'success' : 'danger', result.message);
+            if (result.success) loadBackups();
+        } catch (err) {
+            showAlert('danger', 'Erreur lors de l\'upload');
+        }
+        e.target.value = '';
+    });
+});
+
+function showAlert(type, message) {
+    const container = document.getElementById('alertContainer');
+    if (!container) return;
+    
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : (type === 'warning' ? 'fa-exclamation-triangle' : 'fa-exclamation-circle')}"></i>
+        <span>${message}</span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    `;
+    container.innerHTML = '';
+    container.appendChild(alertDiv);
+    
+    // Auto dismiss after 5 seconds
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.classList.remove('show');
+            setTimeout(() => alertDiv.remove(), 300);
+        }
+    }, 5000);
+}
+
+async function loadBackups() {
+    try {
+        const res = await fetch('/admin/backup/list');
+        if (!res.ok) throw new Error('Erreur chargement');
+        const backups = await res.json();
+        const container = document.getElementById('backupList');
+        
+        if (!backups || backups.length === 0) {
+            container.innerHTML = `
+                <div class="p-8 text-center text-gray-400">
+                    <i class="fas fa-database text-3xl mb-2 block opacity-50"></i>
+                    <p>Aucune sauvegarde disponible</p>
+                    <p class="text-xs mt-1">Cliquez sur "Sauvegarder maintenant" pour créer votre première sauvegarde</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = backups.map(b => {
+            // Extraire la date du nom du fichier
+            const dateMatch = b.match(/(\d{8})_(\d{6})/);
+            let displayDate = b;
+            if (dateMatch) {
+                const date = dateMatch[1];
+                const time = dateMatch[2];
+                displayDate = `${date.substring(0,2)}/${date.substring(2,4)}/${date.substring(4,8)} à ${time.substring(0,2)}:${time.substring(2,4)}:${time.substring(4,6)}`;
+            }
+            
+            return `
+                <div class="backup-item p-4 flex justify-between items-center flex-wrap gap-3">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-file-archive text-2xl text-gray-400"></i>
+                        <div>
+                            <p class="font-medium text-on-surface">${b}</p>
+                            <p class="text-xs text-on-surface-variant/60">Sauvegarde complète de la base de données</p>
+                            <p class="text-xs text-gray-400 mt-1"><i class="far fa-calendar-alt"></i> ${displayDate}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="/admin/backup/download/${b}" class="w-9 h-9 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center hover:bg-blue-200 transition-all" title="Télécharger">
+                            <i class="fas fa-download text-sm"></i>
+                        </a>
+                        <button onclick="restoreBackup('${b}')" class="w-9 h-9 rounded-full bg-yellow-100 text-yellow-700 flex items-center justify-center hover:bg-yellow-200 transition-all" title="Restaurer">
+                            <i class="fas fa-undo text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    } catch (err) {
+        console.error('Erreur chargement backups:', err);
+        document.getElementById('backupList').innerHTML = `
+            <div class="p-8 text-center text-red-500">
+                <i class="fas fa-exclamation-circle text-2xl mb-2 block"></i>
+                <p>Erreur de chargement des sauvegardes</p>
+                <button onclick="loadBackups()" class="mt-2 text-primary hover:underline">Réessayer</button>
+            </div>
+        `;
+    }
+}
+
+async function createBackup() {
+    showAlert('info', 'Création de la sauvegarde en cours...');
+    try {
+        const res = await fetch('/admin/backup/create', { method: 'POST' });
+        const result = await res.json();
+        if (result.success) {
+            showAlert('success', 'Backup créé avec succès');
+            loadBackups();
+        } else {
+            showAlert('danger', 'Erreur: ' + (result.message || 'Échec de la création'));
+        }
+    } catch (err) {
+        showAlert('danger', 'Erreur lors de la création du backup');
+    }
+}
+
+async function restoreBackup(filename) {
+    if (confirm(`⚠️ ATTENTION: Restaurer la sauvegarde "${filename}" remplacera TOUTES les données actuelles.\n\nCette action est IRRÉVERSIBLE.\n\nVoulez-vous vraiment continuer ?`)) {
+        showAlert('warning', 'Restauration en cours... Ne pas fermer la page');
+        try {
+            const formData = new FormData();
+            formData.append('filename', filename);
+            const res = await fetch('/admin/backup/restore', { method: 'POST', body: formData });
+            const result = await res.json();
+            showAlert(result.success ? 'success' : 'danger', result.message);
+            if (result.success) {
+                setTimeout(() => {
+                    if (confirm('Restauration réussie! Voulez-vous recharger la page ?')) {
+                        location.reload();
+                    }
+                }, 2000);
+            }
+        } catch (err) {
+            showAlert('danger', 'Erreur lors de la restauration');
+        }
+    }
+}
+</script>
+</body>
+</html>

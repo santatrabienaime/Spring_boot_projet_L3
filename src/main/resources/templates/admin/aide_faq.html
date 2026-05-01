@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAQ - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .accordion-item {
+            background: white;
+            border-radius: 1rem !important;
+            margin-bottom: 0.8rem;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+            border: none;
+        }
+
+        .accordion-button {
+            background: white;
+            font-weight: 600;
+            color: #1e4663;
+            padding: 1.2rem 1.5rem;
+            border: none;
+            box-shadow: none;
+        }
+
+        .accordion-button:not(.collapsed) {
+            background: linear-gradient(135deg, #1e4663, #2c7da0);
+            color: white;
+        }
+
+        .accordion-button:focus {
+            box-shadow: none;
+        }
+
+        .category-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4a5568;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .accordion-item {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-question-circle text-primary me-2"></i>
+                FAQ - Questions fréquentes
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Réponses aux questions les plus courantes</p>
+        </div>
+        <a th:href="@{/admin/aide}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+            <i class="fas fa-arrow-left"></i>
+            Retour à l'aide
+        </a>
+    </div>
+
+    <!-- Recherche -->
+    <div class="bg-white rounded-xl p-4 mb-6 shadow-sm">
+        <div class="relative">
+            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant/40"></i>
+            <input type="text" id="searchInput" class="w-full pl-11 pr-4 py-3 border-2 border-outline-variant rounded-xl text-sm focus:border-primary focus:outline-none" placeholder="Rechercher une question...">
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+            <button class="category-btn active" data-category="all">Toutes</button>
+            <button class="category-btn" data-category="compte">Compte & Connexion</button>
+            <button class="category-btn" data-category="etudiant">Étudiants</button>
+            <button class="category-btn" data-category="classe">Classes & Notes</button>
+            <button class="category-btn" data-category="export">Exports</button>
+        </div>
+    </div>
+
+    <!-- Accordion FAQ -->
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item" data-category="compte">
+            <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                    <i class="fas fa-user-plus me-3"></i> Comment créer un compte administrateur ?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ol class="space-y-2">
+                        <li>1. Allez sur la page d'inscription : <code class="bg-gray-100 px-2 py-0.5 rounded">/inscription</code></li>
+                        <li>2. Remplissez le formulaire avec nom complet, email et mot de passe</li>
+                        <li>3. Un email de validation vous sera envoyé</li>
+                        <li>4. Cliquez sur le lien pour activer votre compte</li>
+                    </ol>
+                    <p class="mt-3 text-sm text-on-surface-variant/60"><i class="fas fa-info-circle"></i> Compte par défaut : admin@catechese.com / admin123</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item" data-category="etudiant">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                    <i class="fas fa-user-graduate me-3"></i> Comment ajouter un étudiant ?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ol class="space-y-2">
+                        <li>1. Allez dans le menu <strong>"Étudiants"</strong></li>
+                        <li>2. Cliquez sur <strong>"Nouvel étudiant"</strong></li>
+                        <li>3. Remplissez les informations personnelles, familiales et catéchétiques</li>
+                        <li>4. Cliquez sur <strong>"Enregistrer"</strong></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item" data-category="classe">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                    <i class="fas fa-chalkboard me-3"></i> Comment gérer les classes ?
+                </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ul class="space-y-2">
+                        <li><strong>Ajouter :</strong> "Nouvelle classe" et remplissez les informations</li>
+                        <li><strong>Modifier :</strong> Icône d'édition <i class="fas fa-edit"></i></li>
+                        <li><strong>Supprimer :</strong> Icône corbeille <i class="fas fa-trash"></i></li>
+                    </ul>
+                    <p class="mt-2">Chaque classe peut avoir jusqu'à 4 professeurs.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item" data-category="export">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                    <i class="fas fa-file-export me-3"></i> Comment exporter la liste des étudiants ?
+                </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ol class="space-y-2">
+                        <li>1. Allez dans <strong>"Étudiants"</strong></li>
+                        <li>2. Utilisez les filtres pour affiner</li>
+                        <li>3. Cliquez sur PDF, Excel ou Word</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item" data-category="classe">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                    <i class="fas fa-graduation-cap me-3"></i> Comment saisir les notes par classe ?
+                </button>
+            </h2>
+            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ol class="space-y-2">
+                        <li>1. Allez dans <strong>"Notes"</strong> > <strong>"Notes par classe"</strong></li>
+                        <li>2. Sélectionnez classe, trimestre et année</li>
+                        <li>3. Saisissez les notes samedi/dimanche</li>
+                        <li>4. Cliquez sur <strong>"Enregistrer"</strong></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item" data-category="etudiant">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                    <i class="fas fa-church me-3"></i> Comment créer un quartier ?
+                </button>
+            </h2>
+            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    <ol class="space-y-2">
+                        <li>1. Allez dans <strong>"Quartiers"</strong></li>
+                        <li>2. Cliquez sur <strong>"Nouveau quartier"</strong></li>
+                        <li>3. Remplissez nom, responsable PQ et VQ</li>
+                        <li>4. Cliquez sur <strong>"Enregistrer"</strong></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aucun résultat -->
+    <div id="noResults" class="text-center py-8 bg-white rounded-xl hidden">
+        <i class="fas fa-search text-4xl text-on-surface-variant/30 mb-3"></i>
+        <h5 class="font-bold text-on-surface">Aucune question trouvée</h5>
+        <p class="text-on-surface-variant/60 text-sm">Essayez d'autres mots-clés</p>
+        <button class="mt-3 text-primary text-sm" onclick="resetSearch()"><i class="fas fa-undo"></i> Réinitialiser</button>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle (mitovy amin'ny code 1)
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+    });
+
+    // FAQ Filter
+    const searchInput = document.getElementById('searchInput');
+    const categoryBtns = document.querySelectorAll('.category-btn');
+    const items = document.querySelectorAll('.accordion-item');
+    const noResults = document.getElementById('noResults');
+    const accordion = document.querySelector('.accordion');
+    
+    let currentCategory = 'all';
+    
+    function filterFAQs() {
+        const searchTerm = searchInput.value.toLowerCase();
+        let visible = 0;
+        
+        items.forEach(item => {
+            const category = item.dataset.category;
+            const question = item.querySelector('.accordion-button').innerText.toLowerCase();
+            const answer = item.querySelector('.accordion-body')?.innerText.toLowerCase() || '';
+            
+            const matchesCategory = currentCategory === 'all' || category === currentCategory;
+            const matchesSearch = !searchTerm || question.includes(searchTerm) || answer.includes(searchTerm);
+            
+            if (matchesCategory && matchesSearch) {
+                item.style.display = '';
+                visible++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        
+        if (visible === 0) {
+            noResults.classList.remove('hidden');
+            accordion.style.display = 'none';
+        } else {
+            noResults.classList.add('hidden');
+            accordion.style.display = 'block';
+        }
+    }
+    
+    searchInput.addEventListener('input', filterFAQs);
+    
+    categoryBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            categoryBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentCategory = btn.dataset.category;
+            filterFAQs();
+        });
+    });
+    
+    window.resetSearch = function() {
+        searchInput.value = '';
+        currentCategory = 'all';
+        categoryBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.category === 'all');
+        });
+        filterFAQs();
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modifier utilisateur - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i { color: #3498db; width: 16px; }
+
+        .form-control, .form-select {
+            border-radius: 0.8rem;
+            border: 2px solid #e9ecef;
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+            outline: none;
+        }
+
+        .form-control.is-valid, .form-select.is-valid { border-color: #28a745; }
+        .form-control.is-invalid, .form-select.is-invalid { border-color: #dc3545; }
+
+        .btn {
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .optional-badge {
+            font-size: 0.6rem;
+            background: #e9ecef;
+            color: #6c757d;
+            padding: 0.15rem 0.5rem;
+            border-radius: 2rem;
+            margin-left: 0.5rem;
+            text-transform: none;
+        }
+
+        .required-star {
+            color: #dc3545;
+            margin-left: 0.2rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link active">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-user-edit text-primary me-2"></i>
+                Modifier utilisateur
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Modifiez les informations de l'utilisateur</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            Retour au dashboard
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center">
+                    <i class="fas fa-user-edit text-primary"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">Informations de l'utilisateur</h2>
+                    <p class="text-xs text-on-surface-variant/60">Les champs marqués <span class="text-error">*</span> sont obligatoires</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-4 sm:p-6">
+            <form th:action="@{/admin/utilisateurs/update/{id}(id=${userId})}" th:object="${user}" method="post" id="userForm">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Nom complet -->
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-user"></i>
+                            Nom complet <span class="required-star">*</span>
+                        </label>
+                        <input type="text" class="form-control" th:field="*{fullName}" 
+                               id="fullName" required placeholder="Ex: Jean RAKOTO">
+                        <div class="invalid-feedback text-xs mt-1">Veuillez saisir le nom complet</div>
+                    </div>
+                    
+                    <!-- Email -->
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-envelope"></i>
+                            Email <span class="required-star">*</span>
+                        </label>
+                        <input type="email" class="form-control" th:field="*{email}" 
+                               id="email" required placeholder="exemple@domaine.com">
+                        <div class="invalid-feedback text-xs mt-1">Veuillez saisir une adresse email valide</div>
+                    </div>
+                    
+                    <!-- Mot de passe -->
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Mot de passe <span class="optional-badge">Laisser vide pour ne pas changer</span>
+                        </label>
+                        <input type="password" class="form-control" th:field="*{password}" 
+                               id="password" placeholder="Nouveau mot de passe" minlength="6">
+                        <div class="invalid-feedback text-xs mt-1">Le mot de passe doit contenir au moins 6 caractères</div>
+                        <small class="text-on-surface-variant/50 text-xs">Minimum 6 caractères</small>
+                    </div>
+                    
+                    <!-- Téléphone -->
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-phone"></i>
+                            Téléphone <span class="optional-badge">Optionnel</span>
+                        </label>
+                        <input type="tel" class="form-control" th:field="*{telephone}" 
+                               id="telephone" placeholder="034 00 000 00">
+                    </div>
+                    
+                    <!-- Rôle -->
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>
+                            Rôle <span class="required-star">*</span>
+                        </label>
+                        <select class="form-select" th:field="*{role}" id="roleSelect" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                        </select>
+                    </div>
+                    
+                    <!-- Classe attribuée -->
+                    <div id="classeField">
+                        <label class="form-label">
+                            <i class="fas fa-chalkboard"></i>
+                            Classe attribuée <span class="optional-badge">Pour catéchiste</span>
+                        </label>
+                        <select class="form-select" th:field="*{classeId}">
+                            <option value="">-- Aucune --</option>
+                            <option th:each="c : ${classes}" th:value="${c.idC}" th:text="${c.nomC}"></option>
+                        </select>
+                        <small class="text-on-surface-variant/50 text-xs">Classe que le catéchiste va gérer</small>
+                    </div>
+                    
+                    <!-- Spécialité -->
+                    <div class="md:col-span-2">
+                        <label class="form-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            Spécialité / Matière <span class="optional-badge">Optionnel</span>
+                        </label>
+                        <input type="text" class="form-control" th:field="*{specialite}" 
+                               placeholder="Ex: Catéchisme, Bible, Liturgie...">
+                    </div>
+                </div>
+
+                <!-- Boutons -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6 pt-4 border-t border-outline-variant">
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-full font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
+                            <i class="fas fa-save"></i>Enregistrer
+                        </button>
+                        <a th:href="@{/admin/utilisateurs}" class="btn bg-surface-container hover:bg-surface-container-high text-on-surface px-6 py-2.5 rounded-full font-medium flex items-center gap-2">
+                            <i class="fas fa-arrow-left"></i>Annuler
+                        </a>
+                    </div>
+                    <a th:href="@{/admin/dashboard}" class="text-primary hover:text-primary/80 text-sm font-medium flex items-center gap-1">
+                        <span class="material-symbols-outlined text-base">dashboard</span>
+                        Retour au dashboard
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle (mitovy amin'ny code 1)
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+    });
+
+    // Validation
+    const fullNameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const roleSelect = document.getElementById('roleSelect');
+    const classeField = document.getElementById('classeField');
+    
+    function validateFullName() {
+        if (fullNameInput && fullNameInput.value.trim() === '') {
+            fullNameInput.classList.add('is-invalid');
+            fullNameInput.classList.remove('is-valid');
+            return false;
+        } else if (fullNameInput) {
+            fullNameInput.classList.remove('is-invalid');
+            fullNameInput.classList.add('is-valid');
+            return true;
+        }
+        return false;
+    }
+    
+    function validateEmail() {
+        const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        if (emailInput && (emailInput.value.trim() === '' || !emailRegex.test(emailInput.value))) {
+            emailInput.classList.add('is-invalid');
+            emailInput.classList.remove('is-valid');
+            return false;
+        } else if (emailInput) {
+            emailInput.classList.remove('is-invalid');
+            emailInput.classList.add('is-valid');
+            return true;
+        }
+        return false;
+    }
+    
+    function validatePassword() {
+        const value = passwordInput ? passwordInput.value : '';
+        
+        if (value.length > 0 && value.length < 6) {
+            passwordInput.classList.add('is-invalid');
+            passwordInput.classList.remove('is-valid');
+            return false;
+        } else if (passwordInput) {
+            passwordInput.classList.remove('is-invalid');
+            if (value.length > 0) passwordInput.classList.add('is-valid');
+            return true;
+        }
+        return true;
+    }
+    
+    function toggleClasseField() {
+        if (roleSelect && classeField) {
+            classeField.style.display = roleSelect.value === 'CATECHISTE' ? 'block' : 'none';
+            if (roleSelect.value !== 'CATECHISTE') {
+                document.querySelector('[name="classeId"]').value = '';
+            }
+        }
+    }
+    
+    if (fullNameInput) fullNameInput.addEventListener('input', validateFullName);
+    if (emailInput) emailInput.addEventListener('input', validateEmail);
+    if (passwordInput) passwordInput.addEventListener('input', validatePassword);
+    if (roleSelect) {
+        roleSelect.addEventListener('change', toggleClasseField);
+        toggleClasseField();
+    }
+    
+    // Initial validation
+    if (fullNameInput && fullNameInput.value) validateFullName();
+    if (emailInput && emailInput.value) validateEmail();
+    
+    document.getElementById('userForm')?.addEventListener('submit', function(e) {
+        let isValid = true;
+        if (!validateFullName()) isValid = false;
+        if (!validateEmail()) isValid = false;
+        if (!validatePassword()) isValid = false;
+        
+        if (!isValid) {
+            e.preventDefault();
+            alert('Veuillez corriger les erreurs dans le formulaire (champs en rouge)');
+            const firstError = document.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manuel d'utilisation - Gestion Catéchèse</title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .manual-card {
+            background: white;
+            border-radius: 1.2rem;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            scroll-margin-top: 5rem;
+        }
+
+        .manual-card:hover {
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-nav-link {
+            background: #f1f5f9;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #4a5568;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .quick-nav-link:hover {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            background: #f1f5f9;
+            color: #6c7a8e;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+
+        .tip-box {
+            background: #e8f0fe;
+            border-left: 4px solid #3498db;
+            padding: 0.8rem 1rem;
+            border-radius: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .manual-card {
+            animation: fadeInUp 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-book-open text-primary me-2"></i>
+                Manuel d'utilisation
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Guide complet pour maîtriser toutes les fonctionnalités</p>
+        </div>
+        <a th:href="@{/admin/aide}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+            <i class="fas fa-arrow-left"></i>
+            Retour à l'aide
+        </a>
+    </div>
+
+    <!-- Navigation rapide -->
+    <div class="bg-white rounded-xl p-4 mb-6 shadow-sm">
+        <p class="text-xs font-semibold text-on-surface-variant/60 uppercase mb-2 flex items-center gap-2">
+            <i class="fas fa-compass"></i> Navigation rapide
+        </p>
+        <div class="flex flex-wrap gap-2">
+            <a href="#section1" class="quick-nav-link">Dashboard</a>
+            <a href="#section2" class="quick-nav-link">Étudiants</a>
+            <a href="#section3" class="quick-nav-link">Classes</a>
+            <a href="#section4" class="quick-nav-link">Quartiers</a>
+            <a href="#section5" class="quick-nav-link">Fikambanana</a>
+            <a href="#section6" class="quick-nav-link">Présence</a>
+            <a href="#section7" class="quick-nav-link">Notes</a>
+            <a href="#section8" class="quick-nav-link">Paramètres</a>
+        </div>
+    </div>
+
+    <!-- Indicateur de progression -->
+    <div class="hidden md:flex flex-wrap gap-2 mb-6">
+        <div class="progress-step" data-target="section1"><i class="fas fa-tachometer-alt"></i> 1. Dashboard</div>
+        <div class="progress-step" data-target="section2"><i class="fas fa-users"></i> 2. Étudiants</div>
+        <div class="progress-step" data-target="section3"><i class="fas fa-chalkboard"></i> 3. Classes</div>
+        <div class="progress-step" data-target="section4"><i class="fas fa-city"></i> 4. Quartiers</div>
+        <div class="progress-step" data-target="section5"><i class="fas fa-handshake"></i> 5. Fikambanana</div>
+        <div class="progress-step" data-target="section6"><i class="fas fa-calendar-check"></i> 6. Présence</div>
+        <div class="progress-step" data-target="section7"><i class="fas fa-graduation-cap"></i> 7. Notes</div>
+        <div class="progress-step" data-target="section8"><i class="fas fa-cog"></i> 8. Paramètres</div>
+    </div>
+
+    <!-- Sections du manuel -->
+    <div id="section1" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-primary/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                    <i class="fas fa-tachometer-alt text-primary"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">1. Tableau de bord</h2>
+                    <p class="text-xs text-on-surface-variant/60">Vue d'ensemble de votre activité</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <p class="text-on-surface-variant mb-4">Le tableau de bord est votre centre de contrôle principal.</p>
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-chart-bar text-primary mt-1"></i> <span><strong>Statistiques rapides :</strong> Nombre total d'étudiants, non baptisés, classes, quartiers, fikambanana et catéchistes</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-chart-pie text-primary mt-1"></i> <span><strong>Graphiques :</strong> Répartition par classe, quartier, âge et genre</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-mouse-pointer text-primary mt-1"></i> <span><strong>Accès rapide :</strong> Cliquez sur les cartes pour naviguer vers les sections</span></li>
+            </ul>
+            <div class="tip-box">
+                <i class="fas fa-lightbulb text-primary"></i>
+                <strong class="text-on-surface">Astuce :</strong> Utilisez les graphiques pour identifier rapidement les tendances.
+            </div>
+        </div>
+    </div>
+
+    <div id="section2" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-blue-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center">
+                    <i class="fas fa-users text-blue-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">2. Gestion des étudiants</h2>
+                    <p class="text-xs text-on-surface-variant/60">Gérez l'ensemble des informations des étudiants</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-plus-circle text-green-500 mt-1"></i> <span><strong>Ajout :</strong> Cliquez sur "Nouvel étudiant" et remplissez le formulaire</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-edit text-yellow-500 mt-1"></i> <span><strong>Modification :</strong> Cliquez sur l'icône <i class="fas fa-edit"></i> à côté de l'étudiant</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-trash text-error mt-1"></i> <span><strong>Suppression :</strong> Cliquez sur l'icône <i class="fas fa-trash"></i> (définitive)</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-search text-primary mt-1"></i> <span><strong>Recherche :</strong> Filtres par nom, prénom, classe, quartier, fikambanana</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-download text-primary mt-1"></i> <span><strong>Export :</strong> PDF, Excel ou Word</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="section3" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-green-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                    <i class="fas fa-chalkboard text-green-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">3. Gestion des classes</h2>
+                    <p class="text-xs text-on-surface-variant/60">Organisez les étudiants par classes</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-plus-circle text-green-500 mt-1"></i> <span><strong>Création :</strong> Ajoutez une classe avec son nom unique</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-user-tie text-primary mt-1"></i> <span><strong>Professeurs :</strong> Jusqu'à 4 professeurs par classe</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="section4" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-orange-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-orange-500/20 flex items-center justify-center">
+                    <i class="fas fa-city text-orange-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">4. Gestion des quartiers</h2>
+                    <p class="text-xs text-on-surface-variant/60">Enregistrez les quartiers de la paroisse</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-plus-circle text-green-500 mt-1"></i> <span><strong>Ajout :</strong> Créez un quartier avec son nom</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-user-tie text-primary mt-1"></i> <span><strong>Responsables :</strong> PQ (principal) et VQ (vice)</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="section5" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-purple-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center">
+                    <i class="fas fa-handshake text-purple-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">5. Gestion des fikambanana</h2>
+                    <p class="text-xs text-on-surface-variant/60">Gérez les associations et mouvements</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-plus-circle text-green-500 mt-1"></i> <span><strong>Ajout :</strong> Créez un fikambanana (FET, SDS, etc.)</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-users text-primary mt-1"></i> <span><strong>Responsables :</strong> Jusqu'à 2 responsables</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="section6" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-pink-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-pink-500/20 flex items-center justify-center">
+                    <i class="fas fa-calendar-check text-pink-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">6. Fiche de présence</h2>
+                    <p class="text-xs text-on-surface-variant/60">Générez des fiches de présence</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-filter text-primary mt-1"></i> <span><strong>Filtrage :</strong> Classe OU fikambanana (exclusif)</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-calendar-alt text-primary mt-1"></i> <span><strong>Période :</strong> Choisissez mois et année</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-download text-primary mt-1"></i> <span><strong>Export :</strong> PDF, Excel ou Word</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="section7" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-indigo-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-indigo-500/20 flex items-center justify-center">
+                    <i class="fas fa-graduation-cap text-indigo-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">7. Gestion des notes</h2>
+                    <p class="text-xs text-on-surface-variant/60">Suivez les performances des étudiants</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-pencil-alt text-primary mt-1"></i> <span><strong>Saisie :</strong> Notes samedi et dimanche (/20)</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-calculator text-primary mt-1"></i> <span><strong>Calcul :</strong> Moyenne automatique</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-file-alt text-primary mt-1"></i> <span><strong>Bulletins :</strong> Export individuel</span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="section8" class="manual-card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant bg-gradient-to-r from-gray-500/10 to-transparent">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gray-500/20 flex items-center justify-center">
+                    <i class="fas fa-cog text-gray-500"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">8. Paramètres</h2>
+                    <p class="text-xs text-on-surface-variant/60">Personnalisez votre compte</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-4 sm:p-6">
+            <ul class="space-y-2 text-sm text-on-surface-variant">
+                <li class="flex items-start gap-2"><i class="fas fa-user-edit text-primary mt-1"></i> <span><strong>Profil :</strong> Modifiez nom et email</span></li>
+                <li class="flex items-start gap-2"><i class="fas fa-lock text-primary mt-1"></i> <span><strong>Sécurité :</strong> Changez votre mot de passe</span></li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle (mitovy amin'ny code 1)
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+
+        // Navigation fluide
+        document.querySelectorAll('.quick-nav-link, .progress-step').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                const target = el.getAttribute('href') || '#' + el.getAttribute('data-target');
+                const element = document.querySelector(target);
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Mise à jour de l'indicateur de progression au scroll
+        const sections = ['section1', 'section2', 'section3', 'section4', 'section5', 'section6', 'section7', 'section8'];
+        window.addEventListener('scroll', () => {
+            const scrollPos = window.scrollY + 150;
+            sections.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const step = document.querySelector(`.progress-step[data-target="${id}"]`);
+                    if (step) {
+                        if (scrollPos >= el.offsetTop && scrollPos < el.offsetTop + el.offsetHeight) {
+                            document.querySelectorAll('.progress-step').forEach(s => s.classList.remove('active'));
+                            step.classList.add('active');
+                        }
+                    }
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

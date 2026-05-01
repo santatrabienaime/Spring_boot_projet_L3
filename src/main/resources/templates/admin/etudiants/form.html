@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${etudiant.id == null ? 'Ajouter un étudiant' : 'Modifier un étudiant'} + ' - Gestion Catéchèse'"></title>
+
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00164e 0%, #4059aa 100%);
+            border-radius: 1.25rem; padding: 1.5rem 2rem; color: white;
+            position: relative; overflow: hidden;
+        }
+        .page-header::before {
+            content: '';
+            position: absolute; top: -50%; right: -5%;
+            width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 1.25rem;
+            border: 1px solid rgba(198,198,205,0.4);
+            overflow: hidden;
+        }
+
+        .form-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid #f0f2f8;
+        }
+        .form-section:last-child { border-bottom: none; }
+        .section-title {
+            display: flex; align-items: center; gap: 0.625rem;
+            font-size: 0.8rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.07em;
+            color: #45464d; margin-bottom: 1.125rem;
+        }
+        .section-icon {
+            width: 1.75rem; height: 1.75rem; border-radius: 0.5rem;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        .field-label {
+            font-size: 0.7rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.07em;
+            color: #45464d; margin-bottom: 0.35rem;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .field-label .req { color: #dc2626; }
+        .field-label .opt {
+            font-size: 0.6rem; font-weight: 500; text-transform: none;
+            background: #f0f2f8; color: #76777d;
+            padding: 0.1rem 0.45rem; border-radius: 9999px; letter-spacing: 0;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            border: 1.5px solid #e0e3e5;
+            border-radius: 0.625rem;
+            padding: 0.6rem 0.875rem;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+            background: #f7f9fb;
+            color: #191c1e;
+        }
+        .form-input:focus, .form-select:focus {
+            border-color: #4059aa;
+            box-shadow: 0 0 0 3px rgba(64,89,170,0.12);
+            outline: none;
+            background: white;
+        }
+        .form-textarea {
+            width: 100%; resize: vertical; min-height: 4.5rem;
+            border: 1.5px solid #e0e3e5; border-radius: 0.625rem;
+            padding: 0.6rem 0.875rem; font-size: 0.85rem;
+            transition: all 0.2s ease; background: #f7f9fb; color: #191c1e;
+        }
+        .form-textarea:focus {
+            border-color: #4059aa;
+            box-shadow: 0 0 0 3px rgba(64,89,170,0.12);
+            outline: none; background: white;
+        }
+        .char-count {
+            font-size: 0.6rem; color: #76777d;
+            text-align: right; margin-top: 0.2rem;
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            color: white; padding: 0.65rem 1.75rem;
+            border-radius: 9999px; font-size: 0.875rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            transition: all 0.2s ease; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(0,22,78,0.3);
+        }
+        .btn-save:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,22,78,0.35); }
+        .btn-cancel {
+            background: #f0f2f8; color: #45464d;
+            padding: 0.65rem 1.5rem; border-radius: 9999px;
+            font-size: 0.875rem; font-weight: 600;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            transition: all 0.2s ease; border: 1.5px solid #e0e3e5;
+        }
+        .btn-cancel:hover { background: #e0e3e5; transform: translateY(-1px); }
+
+        .form-footer {
+            padding: 1.25rem 1.5rem;
+            background: #f7f9fb;
+            border-top: 1px solid #e0e3e5;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .anim { animation: fadeUp 0.4s ease both; }
+        .d1 { animation-delay: 0.05s; } .d2 { animation-delay: 0.1s; } .d3 { animation-delay: 0.15s; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link active">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="pt-20 sm:pt-24 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto space-y-5 pb-12">
+
+    <div class="page-header anim d1">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 relative z-10">
+            <div>
+                <p class="text-white/60 text-xs font-medium uppercase tracking-widest mb-1">Étudiants</p>
+                <h1 class="text-2xl sm:text-3xl font-bold text-white" style="font-family:'DM Serif Display',serif;"
+                    th:text="${etudiant.id == null ? 'Ajouter un étudiant' : 'Modifier un étudiant'}"></h1>
+                <p class="text-white/70 text-sm mt-1">Remplissez les informations ci-dessous</p>
+            </div>
+            <a th:href="@{/admin/etudiants}"
+               class="flex items-center gap-2 bg-white/15 hover:bg-white/25 border border-white/30 text-white px-4 py-2 rounded-full text-sm font-medium transition-all">
+                <i class="fas fa-arrow-left text-xs"></i> Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    <div class="form-card anim d2">
+
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-[#f0f2f8]">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00164e]/10 to-[#4059aa]/15 flex items-center justify-center">
+                <i class="fas fa-id-card text-[#4059aa]"></i>
+            </div>
+            <div>
+                <h2 class="font-bold text-[#191c1e]" style="font-family:'DM Serif Display',serif;">Fiche étudiant</h2>
+                <p class="text-xs text-[#45464d]/60">Les champs marqués <span class="text-red-500 font-bold">*</span> sont obligatoires</p>
+            </div>
+        </div>
+
+        <form th:action="${etudiant.id == null} ? @{/admin/etudiants/save} : @{/admin/etudiants/update/{id}(id=${etudiant.id})}" 
+              th:object="${etudiant}" method="post" id="etudiantForm">
+            <input type="hidden" th:field="*{id}">
+
+            <!-- SECTION 1 -->
+            <div class="form-section">
+                <div class="section-title">
+                    <div class="section-icon bg-[#4059aa]/10"><i class="fas fa-user text-[#4059aa] text-xs"></i></div>
+                    Informations personnelles
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="field-label"><i class="fas fa-user text-[#4059aa] text-xs w-3"></i> Nom <span class="req">*</span></label>
+                        <input type="text" class="form-input" th:field="*{nom}" id="nom" placeholder="NOM DE FAMILLE" required>
+                        <div class="char-count"><span id="nomCount">0</span>/100</div>
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-user text-[#4059aa] text-xs w-3"></i> Prénom <span class="req">*</span></label>
+                        <input type="text" class="form-input" th:field="*{prenom}" id="prenom" placeholder="Prénom(s)" required>
+                        <div class="char-count"><span id="prenomCount">0</span>/100</div>
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-venus-mars text-[#4059aa] text-xs w-3"></i> Sexe <span class="req">*</span></label>
+                        <select class="form-select" th:field="*{sexe}" required>
+                            <option value="Homme">👨 Homme</option>
+                            <option value="Femme">👩 Femme</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-calendar-alt text-[#4059aa] text-xs w-3"></i> Date de naissance <span class="req">*</span></label>
+                        <input type="date" class="form-input" th:value="${etudiant.dateNaiss != null ? #temporals.format(etudiant.dateNaiss, 'yyyy-MM-dd') : ''}" name="dateNaiss" id="dateNaiss" required>
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-map-marker-alt text-[#4059aa] text-xs w-3"></i> Lieu de naissance <span class="req">*</span></label>
+                        <input type="text" class="form-input" th:field="*{lieuNaiss}" id="lieuNaiss" placeholder="Ville / Commune" required>
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-file-alt text-[#4059aa] text-xs w-3"></i> N° acte naissance <span class="req">*</span></label>
+                        <input type="text" class="form-input" th:field="*{numActeNaiss}" id="numActe" placeholder="N° d'acte" required>
+                        <div class="char-count"><span id="acteCount">0</span>/50</div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="field-label"><i class="fas fa-home text-[#4059aa] text-xs w-3"></i> Adresse <span class="req">*</span></label>
+                        <textarea class="form-textarea" th:field="*{adresse}" id="adresse" rows="2" placeholder="Adresse complète" required></textarea>
+                        <div class="char-count"><span id="adresseCount">0</span>/200</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 -->
+            <div class="form-section">
+                <div class="section-title">
+                    <div class="section-icon bg-[#246a51]/10"><i class="fas fa-users text-[#246a51] text-xs"></i></div>
+                    Informations familiales
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="field-label"><i class="fas fa-phone text-[#246a51] text-xs w-3"></i> Téléphone parent <span class="req">*</span></label>
+                        <input type="tel" class="form-input" th:field="*{telephoneParent}" id="telephone" placeholder="034 00 000 00" required>
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-church text-[#246a51] text-xs w-3"></i> Date baptême <span class="opt">Optionnel</span></label>
+                        <input type="date" class="form-input" th:value="${etudiant.dateBapteme != null ? #temporals.format(etudiant.dateBapteme, 'yyyy-MM-dd') : ''}" name="dateBapteme" id="dateBapteme">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-hands-helping text-[#246a51] text-xs w-3"></i> Parrain/Marraine <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" th:field="*{nomPB}" id="nomPB" placeholder="Nom du parrain ou marraine">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-male text-[#246a51] text-xs w-3"></i> Nom du père <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" th:field="*{nomPere}" id="nomPere" placeholder="Nom du père">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-female text-[#246a51] text-xs w-3"></i> Nom de la mère <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" th:field="*{nomMere}" id="nomMere" placeholder="Nom de la mère">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-user-friends text-[#246a51] text-xs w-3"></i> Correspondant <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" th:field="*{nomCorrespondant}" id="nomCorrespondant" placeholder="Nom du correspondant">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-id-card text-[#246a51] text-xs w-3"></i> N° carte chrétien <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" th:field="*{numCarteChretien}" id="numCarte" placeholder="Numéro de la carte chrétienne">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3 -->
+            <div class="form-section">
+                <div class="section-title">
+                    <div class="section-icon bg-purple-500/10"><i class="fas fa-church text-purple-600 text-xs"></i></div>
+                    Informations catéchétiques
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="field-label"><i class="fas fa-chalkboard text-purple-600 text-xs w-3"></i> Classe <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" list="classeList" name="classeSearch" id="classeSearch" autocomplete="off" placeholder="Tapez pour rechercher...">
+                        <datalist id="classeList">
+                            <option th:each="c : ${classes}" th:value="${c.nomC}" th:data-id="${c.idC}"></option>
+                        </datalist>
+                        <input type="hidden" name="classeId" id="classeId" th:value="${etudiant.classe != null ? etudiant.classe.idC : ''}">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-city text-purple-600 text-xs w-3"></i> Quartier <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" list="quartierList" name="quartierSearch" id="quartierSearch" autocomplete="off" placeholder="Tapez pour rechercher...">
+                        <datalist id="quartierList">
+                            <option th:each="q : ${quartiers}" th:value="${q.nomQuar}" th:data-id="${q.idQ}"></option>
+                        </datalist>
+                        <input type="hidden" name="quartierId" id="quartierId" th:value="${etudiant.quartier != null ? etudiant.quartier.idQ : ''}">
+                    </div>
+                    <div>
+                        <label class="field-label"><i class="fas fa-handshake text-purple-600 text-xs w-3"></i> Fikambanana <span class="opt">Optionnel</span></label>
+                        <input type="text" class="form-input" list="fikambananaList" name="fikambananaSearch" id="fikambananaSearch" autocomplete="off" placeholder="Tapez pour rechercher...">
+                        <datalist id="fikambananaList">
+                            <option th:each="f : ${fikambananas}" th:value="${f.nomFik}" th:data-id="${f.idF}"></option>
+                        </datalist>
+                        <input type="hidden" name="fikambananaId" id="fikambananaId" th:value="${etudiant.fikambanana != null ? etudiant.fikambanana.idF : ''}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <div class="flex flex-wrap gap-3">
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-save text-sm"></i> Enregistrer
+                    </button>
+                    <a th:href="@{/admin/etudiants}" class="btn-cancel">
+                        <i class="fas fa-arrow-left text-sm"></i> Annuler
+                    </a>
+                </div>
+                <a th:href="@{/admin/dashboard}" class="text-[#4059aa] hover:text-[#00164e] text-xs font-medium flex items-center gap-1 transition-colors">
+                    <span class="material-symbols-outlined text-sm">dashboard</span> Retour au dashboard
+                </a>
+            </div>
+        </form>
+    </div>
+
+</main>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script th:inline="javascript">
+    /* <![CDATA[ */
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu
+        var btn = document.getElementById('mobile-menu-button');
+        var menu = document.getElementById('mobile-menu');
+        var icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', function() { 
+                menu.classList.toggle('hidden'); 
+                icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; 
+            });
+            var links = menu.querySelectorAll('a');
+            for (var i = 0; i < links.length; i++) {
+                links[i].addEventListener('click', function() { 
+                    menu.classList.add('hidden'); 
+                    icon.textContent = 'menu'; 
+                });
+            }
+        }
+        window.addEventListener('resize', function() { 
+            if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { 
+                menu.classList.add('hidden'); 
+                if (icon) icon.textContent = 'menu'; 
+            } 
+        });
+
+        // Character counters & formatters
+        function formatUppercase(el) { 
+            el.value = el.value.replace(/[^A-Za-zÀ-ÿ\-\'\s]/g, '').toUpperCase(); 
+            updateCount(el); 
+        }
+        function formatCapitalize(el) {
+            var v = el.value.replace(/[^A-Za-zÀ-ÿ\-\'\s]/g, '');
+            var words = v.toLowerCase().split(' ');
+            for (var i = 0; i < words.length; i++) {
+                if (words[i]) {
+                    words[i] = words[i].charAt(0).toUpperCase() + words[i].slice(1);
+                }
+            }
+            el.value = words.join(' ');
+            updateCount(el);
+        }
+        function updateCount(el) { 
+            var c = document.getElementById(el.id + 'Count'); 
+            if (c) c.textContent = el.value.length; 
+        }
+
+        var nomEl = document.getElementById('nom');
+        if (nomEl) {
+            nomEl.addEventListener('input', function() { formatUppercase(this); });
+            if (nomEl.value) formatUppercase(nomEl);
+        }
+        
+        var prenomEl = document.getElementById('prenom');
+        if (prenomEl) {
+            prenomEl.addEventListener('input', function() { formatCapitalize(this); });
+            if (prenomEl.value) formatCapitalize(prenomEl);
+        }
+        
+        var lieuNaissEl = document.getElementById('lieuNaiss');
+        if (lieuNaissEl) {
+            lieuNaissEl.addEventListener('input', function() { formatCapitalize(this); });
+            if (lieuNaissEl.value) formatCapitalize(lieuNaissEl);
+        }
+        
+        var nomPBEl = document.getElementById('nomPB');
+        if (nomPBEl) {
+            nomPBEl.addEventListener('input', function() { formatCapitalize(this); });
+            if (nomPBEl.value) formatCapitalize(nomPBEl);
+        }
+        
+        var nomPereEl = document.getElementById('nomPere');
+        if (nomPereEl) {
+            nomPereEl.addEventListener('input', function() { formatCapitalize(this); });
+            if (nomPereEl.value) formatCapitalize(nomPereEl);
+        }
+        
+        var nomMereEl = document.getElementById('nomMere');
+        if (nomMereEl) {
+            nomMereEl.addEventListener('input', function() { formatCapitalize(this); });
+            if (nomMereEl.value) formatCapitalize(nomMereEl);
+        }
+        
+        var nomCorrespondantEl = document.getElementById('nomCorrespondant');
+        if (nomCorrespondantEl) {
+            nomCorrespondantEl.addEventListener('input', function() { formatCapitalize(this); });
+            if (nomCorrespondantEl.value) formatCapitalize(nomCorrespondantEl);
+        }
+        
+        var adresseEl = document.getElementById('adresse');
+        if (adresseEl) {
+            adresseEl.addEventListener('input', function() { updateCount(this); });
+            if (adresseEl.value) updateCount(adresseEl);
+        }
+        
+        var numActeEl = document.getElementById('numActe');
+        if (numActeEl) {
+            numActeEl.addEventListener('input', function() { updateCount(this); });
+            if (numActeEl.value) updateCount(numActeEl);
+        }
+        
+        var numCarteEl = document.getElementById('numCarte');
+        if (numCarteEl) {
+            numCarteEl.addEventListener('input', function() { updateCount(this); });
+            if (numCarteEl.value) updateCount(numCarteEl);
+        }
+
+        // Datalist hydration
+        var classeIdVal = document.getElementById('classeId') ? document.getElementById('classeId').value : null;
+        if (classeIdVal) {
+            var classeOptions = document.getElementById('classeList') ? document.getElementById('classeList').options : [];
+            for (var i = 0; i < classeOptions.length; i++) {
+                if (classeOptions[i].getAttribute('data-id') === classeIdVal) {
+                    document.getElementById('classeSearch').value = classeOptions[i].value;
+                    break;
+                }
+            }
+        }
+        
+        var quartierIdVal = document.getElementById('quartierId') ? document.getElementById('quartierId').value : null;
+        if (quartierIdVal) {
+            var quartierOptions = document.getElementById('quartierList') ? document.getElementById('quartierList').options : [];
+            for (var i = 0; i < quartierOptions.length; i++) {
+                if (quartierOptions[i].getAttribute('data-id') === quartierIdVal) {
+                    document.getElementById('quartierSearch').value = quartierOptions[i].value;
+                    break;
+                }
+            }
+        }
+        
+        var fikambananaIdVal = document.getElementById('fikambananaId') ? document.getElementById('fikambananaId').value : null;
+        if (fikambananaIdVal) {
+            var fikambananaOptions = document.getElementById('fikambananaList') ? document.getElementById('fikambananaList').options : [];
+            for (var i = 0; i < fikambananaOptions.length; i++) {
+                if (fikambananaOptions[i].getAttribute('data-id') === fikambananaIdVal) {
+                    document.getElementById('fikambananaSearch').value = fikambananaOptions[i].value;
+                    break;
+                }
+            }
+        }
+
+        // Datalist change events
+        var classeSearch = document.getElementById('classeSearch');
+        if (classeSearch) {
+            classeSearch.addEventListener('change', function() {
+                var options = document.getElementById('classeList').options;
+                var selectedOpt = null;
+                for (var i = 0; i < options.length; i++) {
+                    if (options[i].value === this.value) {
+                        selectedOpt = options[i];
+                        break;
+                    }
+                }
+                document.getElementById('classeId').value = selectedOpt ? selectedOpt.getAttribute('data-id') : '';
+            });
+        }
+        
+        var quartierSearch = document.getElementById('quartierSearch');
+        if (quartierSearch) {
+            quartierSearch.addEventListener('change', function() {
+                var options = document.getElementById('quartierList').options;
+                var selectedOpt = null;
+                for (var i = 0; i < options.length; i++) {
+                    if (options[i].value === this.value) {
+                        selectedOpt = options[i];
+                        break;
+                    }
+                }
+                document.getElementById('quartierId').value = selectedOpt ? selectedOpt.getAttribute('data-id') : '';
+            });
+        }
+        
+        var fikambananaSearch = document.getElementById('fikambananaSearch');
+        if (fikambananaSearch) {
+            fikambananaSearch.addEventListener('change', function() {
+                var options = document.getElementById('fikambananaList').options;
+                var selectedOpt = null;
+                for (var i = 0; i < options.length; i++) {
+                    if (options[i].value === this.value) {
+                        selectedOpt = options[i];
+                        break;
+                    }
+                }
+                document.getElementById('fikambananaId').value = selectedOpt ? selectedOpt.getAttribute('data-id') : '';
+            });
+        }
+    });
+    /* ]]> */
+</script>
+</body>
+</html>

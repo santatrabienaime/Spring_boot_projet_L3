@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription catéchèse en ligne</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 2rem 0; }
+        .form-card { background: white; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 800px; margin: auto; }
+        .card-header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 1.5rem; text-align: center; }
+        .card-body { padding: 2rem; }
+        .form-section { margin-bottom: 1.5rem; }
+        .form-section h4 { color: #667eea; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e0e0e0; }
+        .btn-submit { background: linear-gradient(135deg, #667eea, #764ba2); color: white; border: none; padding: 0.75rem 2rem; border-radius: 2rem; font-weight: 600; width: 100%; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102,126,234,0.3); }
+        .required:after { content: "*"; color: red; margin-left: 4px; }
+        .error { color: red; font-size: 0.8rem; }
+        .alert-custom { border-radius: 0.5rem; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-card">
+            <div class="card-header">
+                <i class="fas fa-church fa-2x mb-2"></i>
+                <h2 class="mb-0">Inscription à la catéchèse</h2>
+                <p class="mb-0 opacity-75">Remplissez le formulaire pour inscrire votre enfant</p>
+            </div>
+            <div class="card-body">
+                <div th:if="${errorMessage}" class="alert alert-danger alert-custom">
+                    <i class="fas fa-exclamation-circle"></i> <span th:text="${errorMessage}"></span>
+                </div>
+                
+                <form th:action="@{/inscription-etudiant/submit}" th:object="${inscription}" method="post">
+                    <!-- Section 1: Identité -->
+                    <div class="form-section">
+                        <h4><i class="fas fa-user me-2"></i>Informations personnelles</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Nom</label>
+                                <input type="text" class="form-control" th:field="*{nom}" required>
+                                <div class="error" th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Prénom</label>
+                                <input type="text" class="form-control" th:field="*{prenom}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Sexe</label>
+                                <select class="form-select" th:field="*{sexe}" required>
+                                    <option value="">Sélectionner</option>
+                                    <option value="Homme">👨 Homme</option>
+                                    <option value="Femme">👩 Femme</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Date de naissance</label>
+                                <input type="date" class="form-control" th:field="*{dateNaiss}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Lieu de naissance</label>
+                                <input type="text" class="form-control" th:field="*{lieuNaiss}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">N° acte naissance</label>
+                                <input type="text" class="form-control" th:field="*{numActeNaiss}" required>
+                            </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label required">Adresse</label>
+                                <textarea class="form-control" th:field="*{adresse}" rows="2" required></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section 2: Famille -->
+                    <div class="form-section">
+                        <h4><i class="fas fa-family me-2"></i>Informations familiales</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Téléphone parent</label>
+                                <input type="tel" class="form-control" th:field="*{telephoneParent}" placeholder="034 00 000 00" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email parent</label>
+                                <input type="email" class="form-control" th:field="*{emailParent}" placeholder="parent@exemple.com">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom du père</label>
+                                <input type="text" class="form-control" th:field="*{nomPere}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nom de la mère</label>
+                                <input type="text" class="form-control" th:field="*{nomMere}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Parrain/Marraine</label>
+                                <input type="text" class="form-control" th:field="*{nomPB}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date baptême</label>
+                                <input type="date" class="form-control" th:field="*{dateBapteme}">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Section 3: Catéchèse -->
+                    <div class="form-section">
+                        <h4><i class="fas fa-church me-2"></i>Affectation catéchèse</h4>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label required">Classe</label>
+                                <select class="form-select" th:field="*{classeId}" required>
+                                    <option value="">-- Sélectionner une classe --</option>
+                                    <option th:each="c : ${classes}" th:value="${c.idC}" th:text="${c.nomC}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Quartier</label>
+                                <select class="form-select" th:field="*{quartierId}">
+                                    <option value="">-- Optionnel --</option>
+                                    <option th:each="q : ${quartiers}" th:value="${q.idQ}" th:text="${q.nomQuar}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Fikambanana</label>
+                                <select class="form-select" th:field="*{fikambananaId}">
+                                    <option value="">-- Optionnel --</option>
+                                    <option th:each="f : ${fikambananas}" th:value="${f.idF}" th:text="${f.nomFik}"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="acceptTerms" required>
+                            <label class="form-check-label" for="acceptTerms">
+                                J'accepte que les informations fournies soient utilisées pour l'inscription
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane me-2"></i>Soumettre l'inscription
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

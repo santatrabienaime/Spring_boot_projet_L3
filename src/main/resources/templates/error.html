@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Erreur</title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+</head>
+<body>
+    <div class="container mt-5 text-center">
+        <div class="alert alert-danger">
+            <h2>Une erreur est survenue</h2>
+            <p>Veuillez réessayer plus tard ou contacter l'administrateur.</p>
+            <a th:href="@{/}" class="btn btn-primary">Retour à l'accueil</a>
+        </div>
+    </div>
+</body>
+</html>

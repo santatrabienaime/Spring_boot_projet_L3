@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${quartier.idQ == null ? 'Ajouter un quartier' : 'Modifier le quartier'} + ' - Gestion Catéchèse'"></title>
+    
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "outline-variant": "#c6c6cd","primary-container": "#00164e",
+              "surface-container": "#eceef0","surface-container-low": "#f2f4f6",
+              "on-surface-variant": "#45464d","error": "#ba1a1a","error-container": "#ffdad6",
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, .serif { font-family: 'DM Serif Display', serif; }
+
+        body {
+            background-color: #f0f2f8;
+            background-image: radial-gradient(circle at 20% 0%, rgba(64,89,170,0.07) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+            display: inline-block; vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f0f2f8; }
+        ::-webkit-scrollbar-thumb { background: #c6c6cd; border-radius: 3px; }
+
+        /* ── NAVBAR ── */
+        .navbar-shell {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(198,198,205,0.5);
+        }
+        .nav-link {
+            position: relative; color: #45464d; font-size: 0.8rem; font-weight: 500;
+            padding: 0.4rem 0.75rem; border-radius: 0.5rem; transition: all 0.2s ease;
+        }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -2px; left: 50%;
+            width: 0; height: 2px; background: #4059aa; border-radius: 2px;
+            transform: translateX(-50%); transition: width 0.25s ease;
+        }
+        .nav-link:hover { color: #00164e; background: rgba(64,89,170,0.06); }
+        .nav-link:hover::after { width: 60%; }
+        .nav-link.active { color: #00164e; font-weight: 700; background: rgba(64,89,170,0.1); }
+        .nav-link.active::after { width: 60%; }
+        .nav-icon-btn {
+            width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: #45464d; transition: all 0.2s ease;
+        }
+        .nav-icon-btn:hover { background: #eceef0; color: #00164e; }
+        .logo-icon {
+            width: 2rem; height: 2rem;
+            background: linear-gradient(135deg, #00164e, #4059aa);
+            border-radius: 0.5rem; display: flex; align-items: center; justify-content: center;
+        }
+
+        .main-content {
+            padding-top: 5rem;
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+            padding-bottom: 2rem;
+            min-height: 100vh;
+        }
+        
+        @media (min-width: 640px) {
+            .main-content {
+                padding-left: 2rem;
+                padding-right: 2rem;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                padding-left: 3rem;
+                padding-right: 3rem;
+            }
+        }
+
+        .card {
+            border-radius: 1.2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border: none;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            background: white;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e9ecef;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i { color: #3498db; width: 16px; }
+
+        .form-control {
+            border-radius: 0.8rem;
+            border: 2px solid #e9ecef;
+            padding: 0.7rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+            outline: none;
+        }
+
+        .form-control.is-valid { border-color: #28a745; }
+        .form-control.is-invalid { border-color: #dc3545; }
+
+        .btn {
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        .character-counter {
+            font-size: 0.65rem;
+            color: #6c757d;
+            margin-top: 0.25rem;
+            text-align: right;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .shake { animation: shake 0.3s ease-in-out; }
+
+        .alert {
+            border-radius: 0.8rem;
+            border: none;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .alert-success {
+            background: #e6f7e6;
+            color: #2c7a4d;
+            border-left: 4px solid #28a745;
+        }
+
+        .alert-danger {
+            background: #fee;
+            color: #c53030;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ (mitovy tanteraka amin'ny code 1) -->
+<nav class="navbar-shell fixed top-0 w-full z-50">
+    <div class="px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+            <a th:href="@{/admin/dashboard}" class="flex items-center gap-2.5 group">
+                <div class="logo-icon shadow-md"><i class="fas fa-cross text-white text-xs"></i></div>
+                <div class="leading-tight">
+                    <span class="block font-bold text-sm text-[#00164e]" style="font-family:'DM Serif Display',serif;">Catéchèse</span>
+                    <span class="block text-[10px] text-[#45464d] font-medium tracking-widest uppercase">Admin</span>
+                </div>
+            </a>
+
+            <div class="hidden lg:flex lg:items-center lg:gap-0.5">
+                <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+                <a th:href="@{/admin/etudiants}" class="nav-link">Étudiants</a>
+                <a th:href="@{/admin/classes}" class="nav-link">Classes</a>
+                <a th:href="@{/admin/quartiers}" class="nav-link active">Quartiers</a>
+                <a th:href="@{/admin/fikambananas}" class="nav-link">Fikambanana</a>
+                <a th:href="@{/admin/presence}" class="nav-link">Présence</a>
+                <a th:href="@{/admin/notes/classe/selection}" class="nav-link">Notes</a>
+                <a th:href="@{/admin/utilisateurs}" class="nav-link">Utilisateurs</a>
+                <a th:href="@{/admin/analytics}" class="nav-link">Analytics</a>
+                <a th:href="@{/admin/communication}" class="nav-link">Communication</a>
+                <a th:href="@{/admin/backup}" class="nav-link ">Sauvegarde</a>
+            </div>
+
+            <div class="flex items-center gap-1">
+                <a th:href="@{/notifications}" class="nav-icon-btn relative">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">notifications</span>
+                    <span id="unreadBadge" class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </a>
+                <a th:href="@{/admin/parametres}" class="nav-icon-btn hidden sm:flex">
+                    <span class="material-symbols-outlined" style="font-size:1.2rem;">settings</span>
+                </a>
+                <div class="hidden md:flex items-center gap-2.5 ml-3 pl-3 border-l border-[#c6c6cd]/50">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#00164e] to-[#4059aa] flex items-center justify-center text-white text-xs font-bold shadow">A</div>
+                    <div class="text-xs leading-tight">
+                        <div class="font-semibold text-[#191c1e]" sec:authentication="principal.username">Admin</div>
+                        <div class="text-[#45464d]/60">Administrateur</div>
+                    </div>
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="text-xs font-medium text-red-600 hover:text-white hover:bg-red-500 px-3 py-1.5 rounded-full border border-red-200 hover:border-red-500 transition-all ml-1">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </form>
+                </div>
+                <button id="mobile-menu-button" class="lg:hidden nav-icon-btn ml-1">
+                    <span class="material-symbols-outlined" id="menu-icon" style="font-size:1.3rem;">menu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-lg border-t border-[#c6c6cd]/40">
+        <div class="px-4 py-3 space-y-0.5">
+            <a th:href="@{/admin/dashboard}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Dashboard</a>
+            <a th:href="@{/admin/etudiants}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Étudiants</a>
+            <a th:href="@{/admin/classes}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Classes</a>
+            <a th:href="@{/admin/quartiers}" class="block px-3 py-2.5 text-[#00164e] font-semibold bg-[#00164e]/8 rounded-lg text-sm">Quartiers</a>
+            <a th:href="@{/admin/fikambananas}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Fikambanana</a>
+            <a th:href="@{/admin/presence}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Présence</a>
+            <a th:href="@{/admin/notes/classe/selection}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Notes</a>
+            <a th:href="@{/admin/utilisateurs}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Utilisateurs</a>
+            <a th:href="@{/admin/analytics}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Analytics</a>
+            <a th:href="@{/admin/communication}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Communication</a>
+            <a th:href="@{/admin/backup}" class="block px-3 py-2.5 text-[#45464d] hover:bg-[#f0f2f8] rounded-lg text-sm">Sauvegarde</a>
+            <div class="pt-3 mt-3 border-t border-[#c6c6cd]/30 md:hidden">
+                <div class="px-3 py-1 text-sm font-semibold" sec:authentication="principal.username">Admin</div>
+                <form th:action="@{/logout}" method="post" class="px-2 pt-1">
+                    <button class="w-full text-left text-red-500 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors text-sm">
+                        <i class="fas fa-sign-out-alt mr-2"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main-content">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-on-surface">
+                <i class="fas fa-city text-primary me-2"></i>
+                <span th:text="${quartier.idQ == null ? 'Ajouter un quartier' : 'Modifier le quartier'}"></span>
+            </h1>
+            <p class="text-on-surface-variant/70 text-sm mt-1">Remplissez les informations du quartier</p>
+        </div>
+        <a th:href="@{/admin/dashboard}" class="bg-surface-container hover:bg-surface-container-high px-4 py-2 rounded-full text-sm font-medium transition-all flex items-center gap-2">
+            <span class="material-symbols-outlined text-lg">dashboard</span>
+            Retour au dashboard
+        </a>
+    </div>
+
+    <!-- ALERTS -->
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-exclamation-circle"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card">
+        <div class="p-4 sm:p-6 border-b border-outline-variant">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center">
+                    <i class="fas fa-city text-primary"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-on-surface">Informations du quartier</h2>
+                    <p class="text-xs text-on-surface-variant/60">Les champs marqués <span class="text-error">*</span> sont obligatoires</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-4 sm:p-6">
+            <form th:action="@{/admin/quartiers/save}" th:object="${quartier}" method="post" id="quartierForm">
+                <input type="hidden" th:field="*{idQ}">
+
+                <!-- Informations générales -->
+                <div class="info-section">
+                    <h6 class="flex items-center gap-2 text-sm font-bold text-on-surface mb-3">
+                        <i class="fas fa-info-circle text-primary"></i>
+                        Informations générales
+                    </h6>
+                    <div>
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>
+                            Nom du quartier <span class="text-error">*</span>
+                        </label>
+                        <input type="text" class="form-control" th:field="*{nomQuar}" 
+                               id="nomQuar" placeholder="Ex: Md Paoly, Lucien Botovasoa..." required>
+                        <div class="invalid-feedback text-xs mt-1">Le nom doit contenir au moins 3 caractères</div>
+                        <div class="valid-feedback text-xs mt-1">Nom valide !</div>
+                        <div class="character-counter"><span id="nomQuarCount">0</span>/100 caractères</div>
+                    </div>
+                </div>
+
+                <!-- Responsable PQ -->
+                <div class="info-section">
+                    <h6 class="flex items-center gap-2 text-sm font-bold text-on-surface mb-3">
+                        <i class="fas fa-user-tie text-primary"></i>
+                        Responsable de quartier (PQ)
+                    </h6>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label"><i class="fas fa-user"></i>Nom du responsable</label>
+                            <input type="text" class="form-control" th:field="*{nomPQ}" 
+                                   id="nomPQ" placeholder="Nom du responsable">
+                            <div class="character-counter"><span id="nomPQCount">0</span>/100 caractères</div>
+                        </div>
+                        <div>
+                            <label class="form-label"><i class="fas fa-phone"></i>Téléphone</label>
+                            <input type="tel" class="form-control" th:field="*{telPQ}" 
+                                   id="telPQ" placeholder="Numéro de téléphone">
+                            <div class="invalid-feedback text-xs mt-1">Format: 032,033,034,038,039 + 7 chiffres</div>
+                            <div class="valid-feedback text-xs mt-1">Numéro valide !</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vice-responsable VQ -->
+                <div class="info-section">
+                    <h6 class="flex items-center gap-2 text-sm font-bold text-on-surface mb-3">
+                        <i class="fas fa-user-friends text-primary"></i>
+                        Vice-responsable de quartier (VQ)
+                    </h6>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="form-label"><i class="fas fa-user"></i>Nom du vice-responsable</label>
+                            <input type="text" class="form-control" th:field="*{nomVQ}" 
+                                   id="nomVQ" placeholder="Nom du vice-responsable">
+                            <div class="character-counter"><span id="nomVQCount">0</span>/100 caractères</div>
+                        </div>
+                        <div>
+                            <label class="form-label"><i class="fas fa-phone-alt"></i>Téléphone</label>
+                            <input type="tel" class="form-control" th:field="*{telVQ}" 
+                                   id="telVQ" placeholder="Numéro de téléphone">
+                            <div class="invalid-feedback text-xs mt-1">Format: 032,033,034,038,039 + 7 chiffres</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Boutons -->
+                <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6 pt-4 border-t border-outline-variant">
+                    <div class="flex flex-wrap gap-3">
+                        <button type="submit" class="btn bg-primary hover:bg-primary/90 text-white px-6 py-2.5 rounded-full font-medium flex items-center gap-2 shadow-md hover:shadow-lg">
+                            <i class="fas fa-save"></i>Enregistrer
+                        </button>
+                        <a th:href="@{/admin/quartiers}" class="btn bg-surface-container hover:bg-surface-container-high text-on-surface px-6 py-2.5 rounded-full font-medium flex items-center gap-2">
+                            <i class="fas fa-arrow-left"></i>Annuler
+                        </a>
+                    </div>
+                    <a th:href="@{/admin/dashboard}" class="text-primary hover:text-primary/80 text-sm font-medium flex items-center gap-1">
+                        <span class="material-symbols-outlined text-base">dashboard</span>
+                        Retour au dashboard
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Mobile menu toggle (mitovy amin'ny code 1)
+        const btn = document.getElementById('mobile-menu-button');
+        const menu = document.getElementById('mobile-menu');
+        const icon = document.getElementById('menu-icon');
+        if (btn && menu && icon) {
+            btn.addEventListener('click', () => { menu.classList.toggle('hidden'); icon.textContent = menu.classList.contains('hidden') ? 'menu' : 'close'; });
+            menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.add('hidden'); icon.textContent = 'menu'; }));
+        }
+        window.addEventListener('resize', () => { if (window.innerWidth >= 1024 && menu && !menu.classList.contains('hidden')) { menu.classList.add('hidden'); if (icon) icon.textContent = 'menu'; } });
+    });
+
+    // Formatage
+    function formatQuartierName(input) {
+        let words = input.value.toLowerCase().split(' ');
+        words = words.map(word => word.length > 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word);
+        input.value = words.join(' ').replace(/[^A-Za-z0-9À-ÿ\-\'\s]/g, '');
+        document.getElementById('nomQuarCount').innerText = input.value.length;
+    }
+    
+    function formatNom(input) {
+        let words = input.value.toLowerCase().split(' ');
+        words = words.map(word => word.length > 0 ? word.charAt(0).toUpperCase() + word.slice(1) : word);
+        input.value = words.join(' ').replace(/[^A-Za-zÀ-ÿ\-\'\s]/g, '');
+        const counter = document.getElementById(input.id + 'Count');
+        if (counter) counter.innerText = input.value.length;
+    }
+    
+    // Validation
+    function validateQuartierName(input) {
+        const value = input.value.trim();
+        if (value === '' || value.length < 3) {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            return false;
+        } else {
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        }
+    }
+    
+    function validatePhone(input) {
+        const phoneRegex = /^(032|033|034|038|039)[0-9]{7}$|^[0-9]{9}$/;
+        let value = input.value.replace(/\s/g, '');
+        if (value === '') {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            return false;
+        } else if (phoneRegex.test(value)) {
+            input.value = value;
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        } else {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 300);
+            return false;
+        }
+    }
+    
+    function validateOptionalPhone(input) {
+        const value = input.value.replace(/\s/g, '');
+        if (value === '') {
+            input.classList.remove('is-valid', 'is-invalid');
+            return true;
+        }
+        const phoneRegex = /^(032|033|034|038|039)[0-9]{7}$|^[0-9]{9}$/;
+        if (phoneRegex.test(value)) {
+            input.value = value;
+            input.classList.remove('is-invalid');
+            input.classList.add('is-valid');
+            return true;
+        } else {
+            input.classList.remove('is-valid');
+            input.classList.add('is-invalid');
+            input.classList.add('shake');
+            setTimeout(() => input.classList.remove('shake'), 300);
+            return false;
+        }
+    }
+    
+    function validateForm() {
+        const nomQuar = document.getElementById('nomQuar');
+        let isValid = validateQuartierName(nomQuar);
+        
+        const telPQ = document.getElementById('telPQ');
+        if (telPQ && telPQ.value.trim() !== '') {
+            if (!validatePhone(telPQ)) isValid = false;
+        }
+        
+        const telVQ = document.getElementById('telVQ');
+        if (telVQ && telVQ.value.trim() !== '') {
+            if (!validateOptionalPhone(telVQ)) isValid = false;
+        }
+        
+        return isValid;
+    }
+    
+    // Initialisation
+    window.addEventListener('DOMContentLoaded', function() {
+        ['nomQuar', 'nomPQ', 'nomVQ'].forEach(id => {
+            const el = document.getElementById(id);
+            const counter = document.getElementById(id + 'Count');
+            if (el) {
+                if (counter) counter.innerText = el.value.length;
+                if (id === 'nomQuar') {
+                    el.addEventListener('input', function() { formatQuartierName(this); validateQuartierName(this); });
+                    if (el.value) { formatQuartierName(el); validateQuartierName(el); }
+                } else {
+                    el.addEventListener('input', function() { formatNom(this); });
+                    if (el.value) formatNom(el);
+                }
+            }
+        });
+        
+        ['telPQ', 'telVQ'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', function() {
+                    if (id === 'telPQ') validatePhone(this);
+                    else validateOptionalPhone(this);
+                });
+                if (el.value) {
+                    if (id === 'telPQ') validatePhone(el);
+                    else validateOptionalPhone(el);
+                }
+            }
+        });
+    });
+    
+    document.getElementById('quartierForm')?.addEventListener('submit', function(e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            alert('Veuillez corriger les erreurs dans le formulaire (champs en rouge)');
+            const firstError = document.querySelector('.is-invalid');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }
+    });
+    
+    setTimeout(function() {
+        document.querySelectorAll('.alert').forEach(function(alert) {
+            new bootstrap.Alert(alert).close();
+        });
+    }, 5000);
+</script>
+</body>
+</html>
